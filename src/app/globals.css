@@ -110,6 +110,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots: small things only */
 }
 
 
@@ -222,8 +223,46 @@ html.lenis body {
   transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease,
     border-color var(--dur-ui) ease, color var(--dur-ui) ease;
 }
+/* Hover lift for pill buttons. Uses translate/rotate, so it adds to the press scale above. */
+.btn-pop {
+  transition: transform var(--dur-press) var(--ease-out), translate 260ms var(--ease-pop), rotate 260ms var(--ease-pop), box-shadow 260ms var(--ease-out),
+    background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+@media (hover: hover) {
+  .btn-pop:hover {
+    translate: 0 -3px;
+    rotate: -1.5deg;
+    box-shadow: 4px 5px 0 currentColor;
+  }
+  .btn-pop:hover .btn-arrow {
+    translate: 5px 0;
+  }
+}
+.btn-arrow {
+  transition: translate 260ms var(--ease-pop);
+}
 .pressable:active {
   transform: scale(0.97);
+}
+.btn-pop:active {
+  translate: 0 0;
+  box-shadow: none;
+}
+
+/* Text link whose underline runs in from the left and out to the right */
+.link-sweep {
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1.5px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 380ms var(--ease-out), color var(--dur-ui) ease;
+}
+.link-sweep:is(:hover, :focus-visible) {
+  background-position: 0 100%;
+  background-size: 100% 1.5px;
+}
+
+/* Words ink in with the scroll (motion/ScrubText.tsx sets --p) */
+.scrub-text span {
+  opacity: clamp(0.16, calc((var(--p, 999) - var(--w)) / 3), 1);
 }
 
 /* CSS-only entrance used for server-rendered hero text: no JS needed to be visible */
@@ -255,6 +294,29 @@ html.lenis body {
   html.js:not([data-motion="reduced"]) [data-reveal="rise"]:not([data-inview]) {
     transform: translateY(28px);
   }
+  html.js:not([data-motion="reduced"]) [data-reveal="left"]:not([data-inview]) {
+    transform: translate(-70px, 40px) rotate(-3deg);
+  }
+  html.js:not([data-motion="reduced"]) [data-reveal="right"]:not([data-inview]) {
+    transform: translate(70px, 40px) rotate(3deg);
+  }
+  html.js:not([data-motion="reduced"]) [data-reveal="tilt"]:not([data-inview]) {
+    transform: translateY(60px) rotate(-5deg) scale(0.94);
+  }
+  html.js:not([data-motion="reduced"]) [data-reveal="drop"]:not([data-inview]) {
+    transform: translateY(90px) rotate(-13deg);
+  }
+  /* Children, one after another. A keyframe, so their own hover transitions carry no delay. */
+  html.js:not([data-motion="reduced"]) [data-reveal="stagger"]:not([data-inview]) {
+    opacity: 1;
+  }
+  html.js:not([data-motion="reduced"]) [data-reveal="stagger"]:not([data-inview]) > * {
+    opacity: 0;
+  }
+  html.js:not([data-motion="reduced"]) [data-reveal="stagger"][data-inview] > * {
+    animation: stagger-in 620ms var(--ease-pop) backwards;
+    animation-delay: calc(var(--d, 0ms) + var(--n, 8) * 65ms);
+  }
   /* Clip the children, never the observed element itself (a fully clipped target never intersects). */
   html.js:not([data-motion="reduced"]) [data-reveal="wipe"]:not([data-inview]) {
     opacity: 1;
@@ -269,6 +331,20 @@ html.lenis body {
 [data-reveal] {
   transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out);
   transition-delay: var(--d, 0ms);
+}
+[data-reveal="stagger"] > :nth-child(1) { --n: 0; }
+[data-reveal="stagger"] > :nth-child(2) { --n: 1; }
+[data-reveal="stagger"] > :nth-child(3) { --n: 2; }
+[data-reveal="stagger"] > :nth-child(4) { --n: 3; }
+[data-reveal="stagger"] > :nth-child(5) { --n: 4; }
+[data-reveal="stagger"] > :nth-child(6) { --n: 5; }
+[data-reveal="stagger"] > :nth-child(7) { --n: 6; }
+[data-reveal="stagger"] > :nth-child(8) { --n: 7; }
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.92);
+  }
 }
 [data-reveal="wipe"] > * {
   transition: clip-path 1100ms var(--ease-in-out);

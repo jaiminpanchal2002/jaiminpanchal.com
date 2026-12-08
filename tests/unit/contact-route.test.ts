@@ -28,6 +28,7 @@ describe("POST /api/contact", () => {
     __resetRateLimit();
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("SANITY_API_WRITE_TOKEN", "");
+    vi.stubEnv("WHATSAPP_TOKEN", "");
     vi.spyOn(console, "info").mockImplementation(() => {});
   });
   afterEach(() => vi.unstubAllEnvs());
@@ -69,5 +70,53 @@ describe("POST /api/contact", () => {
     const res = await post(body());
     expect(res.status).toBe(429);
     expect(res.headers.get("Retry-After")).toBeTruthy();
+  });
+
+  describe("with WhatsApp configured", () => {
+    const fetchMock = vi.fn();
+    beforeEach(() => {
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("WHATSAPP_TOKEN", "test-token");
+      vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "111");
+      vi.stubEnv("WHATSAPP_TO", "+00 00000-00000");
+      fetchMock.mockReset().mockImplementation(async () => Response.json({ messages: [{ id: "wamid.x" }] }));
+      vi.stubGlobal("fetch", fetchMock);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("sends every form field to the owner's WhatsApp", async () => {
+      const res = await post(body({ company: "Acme" }));
+      expect(res.status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toMatch(/^https:\/\/graph\.facebook\.com\/v[\d.]+\/111\/messages$/);
+      expect(init.headers.Authorization).toBe("Bearer test-token");
+      const sent = JSON.parse(init.body);
+      expect(sent.to).toBe("000000000000");
+      expect(sent.template.components[0].parameters.map((p: { text: string }) => p.text)).toEqual([
+        "Priya Shah",
+        "priya@example.com",
+        "Acme",
+        "Engineering consulting",
+        "API architecture review",
+        "We would like an external review of our API architecture next month.",
+      ]);
+    });
+
+    it("does not message for bots", async () => {
+      await post(body({ startedAt: Date.now() }));
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("does not pretend to deliver when WhatsApp rejects the message", async () => {
+      fetchMock.mockImplementation(async () => Response.json({ error: { code: 132001, message: "Template does not exist" } }, { status: 404 }));
+      expect((await post(body())).status).toBe(503);
+    });
+
+    it("does not pretend to deliver when WhatsApp is unreachable", async () => {
+      fetchMock.mockRejectedValue(new Error("network"));
+      expect((await post(body())).status).toBe(503);
+    });
   });
 });

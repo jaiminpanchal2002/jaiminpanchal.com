@@ -36,7 +36,8 @@ export function FullScreenMenu({ links, socials, email }: { links: NavItem[]; so
           <Dialog.Portal forceMount>
             <Dialog.Content asChild forceMount aria-describedby={undefined}>
               <motion.div
-                className="fixed inset-0 z-[var(--z-menu)] overflow-y-auto bg-plum text-paper"
+                data-lenis-prevent
+                className="fixed inset-0 z-[var(--z-menu)] overflow-y-auto overscroll-contain bg-plum text-paper"
                 initial={reduceMotion ? { opacity: 0 } : { clipPath: `circle(0% at ${origin})` }}
                 animate={reduceMotion ? { opacity: 1 } : { clipPath: `circle(150% at ${origin})` }}
                 exit={reduceMotion ? { opacity: 0 } : { clipPath: `circle(0% at ${origin})`, transition: { duration: 0.45, ease: [0.77, 0, 0.175, 1] } }}
@@ -49,7 +50,8 @@ export function FullScreenMenu({ links, socials, email }: { links: NavItem[]; so
                 <Dialog.Close className={cn(disc, "fixed right-[var(--gutter)] top-3")} aria-label="Close menu">
                   Close
                 </Dialog.Close>
-                <div className="flex min-h-full flex-col justify-center gap-10 px-[var(--gutter)] pb-10 pt-28">
+                {/* 1px taller than the panel, so the panel always takes the wheel and the page behind stays put */}
+                <div className="flex min-h-[calc(100%+1px)] flex-col justify-center gap-10 px-[var(--gutter)] pb-10 pt-28">
                   <nav aria-label="Site">
                     <ul className="grid gap-x-16 md:w-fit md:grid-flow-col md:grid-rows-[repeat(6,auto)]">
                       {links.map((item, i) => (

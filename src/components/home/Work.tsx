@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { WorkGrid, type WorkCard } from "./WorkGrid";
+import { Magnetic } from "@/components/motion/Pointer";
 import { Ghost, TwoTone } from "@/components/ui/TwoTone";
 import { buttonClass } from "@/components/ui/styles";
 import { projectImage } from "@/content/previews";
@@ -17,9 +18,11 @@ export function Work({ projects, featured }: { projects: Project[]; featured: Pr
         <TwoTone id="work-title" text={["Projects", "and products"]} />
         <WorkGrid cards={cards} />
         <div className="mt-14 text-center">
-          <Link href="/work" className={buttonClass("primary", "lg")}>
-            All {projects.length} projects
-          </Link>
+          <Magnetic>
+            <Link href="/work" className={buttonClass("primary", "lg")}>
+              All {projects.length} projects
+            </Link>
+          </Magnetic>
         </div>
       </div>
     </section>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { animate, motion, motionValue, type MotionValue } from "motion/react";
+import { animate, inView, motion, motionValue, type MotionValue } from "motion/react";
 import { useExperience } from "@/components/layout/ExperienceProvider";
 import { TwoTone } from "@/components/ui/TwoTone";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import type { Profile } from "@/content/types";
 
 type Item = { id: string; x: number; y: number; r: number; className: string; node: React.ReactNode; href?: string };
 
-const matButton = "pressable h-11 rounded-full border-[1.5px] border-paper/70 px-5 font-bold hover:bg-paper hover:text-ink";
+const matButton = "pressable btn-pop h-11 rounded-full border-[1.5px] border-paper/70 px-5 font-bold hover:bg-paper hover:text-ink";
 const card = "rounded-md px-5 py-4 font-extrabold leading-none tracking-[-0.03em]";
 const pill = "rounded-full px-4 py-2.5 font-bold";
 const disc = "grid size-20 place-items-center rounded-full text-sm font-extrabold sm:size-24 sm:text-base";
@@ -46,7 +46,7 @@ function items(profile: Profile): Item[] {
 export function Desk({ profile }: { profile: Profile }) {
   const mat = useRef<HTMLDivElement>(null);
   const { reduceMotion } = useExperience();
-  const [things] = useState(() => items(profile).map((it) => ({ ...it, mx: motionValue(0), my: motionValue(0), mr: motionValue(it.r) })));
+  const [things] = useState(() => items(profile).map((it) => ({ ...it, mx: motionValue(0), my: motionValue(0), mr: motionValue(it.r), mo: motionValue(1) })));
   const [dropped, setDropped] = useState(false);
   const [order, setOrder] = useState<string[]>([]);
   const dragged = useRef(false);
@@ -96,6 +96,44 @@ export function Desk({ profile }: { profile: Profile }) {
     });
   };
 
+  // Everything falls onto the mat the first time it comes into view.
+  useEffect(() => {
+    const box = mat.current;
+    if (!box || reduceMotion || box.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+    let stop = () => {};
+    let lifted = false;
+    // A frame later: the reduced motion preference is only known after hydration, and then this is cancelled.
+    const raf = requestAnimationFrame(() => {
+      lifted = true;
+      for (const t of things) {
+        t.my.set(-320);
+        t.mo.set(0);
+      }
+      stop = inView(
+        box,
+        () => {
+          things.forEach((t, i) => {
+            const delay = i * 0.06;
+            animate(t.mo, 1, { duration: 0.2, delay });
+            animate(t.my, 0, { type: "spring", bounce: 0.45, duration: 1.1, delay });
+            animate(t.mr, [t.r + (i % 2 ? 24 : -24), t.r], { type: "spring", bounce: 0.5, duration: 1.2, delay });
+          });
+        },
+        { amount: 0.25 },
+      );
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      stop();
+      if (!lifted) return;
+      for (const t of things) {
+        t.my.jump(0);
+        t.mr.jump(t.r);
+        t.mo.jump(1);
+      }
+    };
+  }, [things, reduceMotion]);
+
   // Offsets are in pixels, so a resize could strand a sticker outside the mat.
   useEffect(() => {
     let w = window.innerWidth;
@@ -128,9 +166,10 @@ export function Desk({ profile }: { profile: Profile }) {
               onDragStart={() => {
                 dragged.current = true;
               }}
-              whileDrag={{ scale: 1.06 }}
+              whileHover={reduceMotion ? undefined : { scale: 1.05 }}
+              whileDrag={{ scale: 1.08 }}
               className={cn("desk-thing", t.className)}
-              style={{ left: `calc(${t.x}% * var(--desk-k, 1))`, top: `${t.y}%`, x: t.mx, y: t.my, rotate: t.mr, zIndex: order.indexOf(t.id) + 1 }}
+              style={{ left: `calc(${t.x}% * var(--desk-k, 1))`, top: `${t.y}%`, x: t.mx, y: t.my, rotate: t.mr, opacity: t.mo, zIndex: order.indexOf(t.id) + 1 }}
             >
               {t.href ? (
                 <a

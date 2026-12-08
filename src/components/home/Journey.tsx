@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { JourneyLine } from "./JourneyLine";
+import { Marquee } from "@/components/motion/Marquee";
 import { MetricCounter } from "@/components/motion/MetricCounter";
+import { PointerCard } from "@/components/motion/Pointer";
 import { Reveal } from "@/components/motion/Reveal";
+import { ScrollSpark } from "@/components/motion/ScrollSpark";
 import { Ghost, TwoTone } from "@/components/ui/TwoTone";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { formatRange } from "@/lib/utils";
@@ -33,19 +36,27 @@ export function Journey({ experiences, education, certifications, metrics, categ
     <section aria-labelledby="journey-title" className="relative isolate overflow-clip bg-plum pt-[var(--space-section)] text-paper">
       <Ghost className="-z-10 [--ghost-ink:var(--paper)]" />
       <div className="container-site">
-        <TwoTone id="journey-title" text={["Where I've", "been building"]} />
+        <div className="flex items-start justify-between gap-6">
+          <TwoTone id="journey-title" text={["Where I've", "been building"]} />
+          <ScrollSpark className="mr-[6%] mt-3 w-[clamp(3rem,7vw,6.5rem)] shrink-0 text-ochre" />
+        </div>
         <div className="mt-14 grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
           <JourneyLine>
-            {stops.map((s) => (
-              <Reveal as="li" key={s.id} className="relative">
-                <article className="rounded-[var(--radius-xl)] border-[1.5px] border-paper/40 p-6 transition-colors duration-300 hover:border-ochre hover:bg-ochre hover:text-ink md:p-8">
-                  <p className="font-mono text-sm">{s.when}</p>
-                  <h3 className="mt-3 text-[length:var(--step-2)] font-extrabold leading-[1.05] tracking-[-0.03em]">{s.title}</h3>
-                  <p className="mt-1.5 text-lg font-bold">{s.where}</p>
-                  {s.body && <p className="mt-3 max-w-[56ch]">{s.body}</p>}
-                  <VerificationBadge verified={s.verified} className="mt-3 bg-paper" />
-                </article>
-              </Reveal>
+            {stops.map((s, i) => (
+              <li key={s.id} className="stop relative">
+                <span aria-hidden className="stop-dot" />
+                <Reveal variant={i % 2 ? "right" : "left"}>
+                  <PointerCard degrees={4}>
+                    <article className="stop-card rounded-[var(--radius-xl)] border-[1.5px] border-paper/40 p-6 md:p-8">
+                      <p className="font-mono text-sm">{s.when}</p>
+                      <h3 className="mt-3 text-[length:var(--step-2)] font-extrabold leading-[1.05] tracking-[-0.03em]">{s.title}</h3>
+                      <p className="mt-1.5 text-lg font-bold">{s.where}</p>
+                      {s.body && <p className="mt-3 max-w-[56ch]">{s.body}</p>}
+                      <VerificationBadge verified={s.verified} className="mt-3 bg-paper" />
+                    </article>
+                  </PointerCard>
+                </Reveal>
+              </li>
             ))}
           </JourneyLine>
 
@@ -57,7 +68,15 @@ export function Journey({ experiences, education, certifications, metrics, categ
                   {groups.map((g) => (
                     <div key={g._id}>
                       <dt className="text-sm text-fg-3">{g.title}</dt>
-                      <dd className="mt-1 font-bold leading-snug">{g.names.map((s) => s.name).join(", ")}</dd>
+                      <dd className="mt-1.5">
+                        <Reveal as="ul" variant="stagger" className="flex flex-wrap gap-1.5">
+                          {g.names.map((s) => (
+                            <li key={s.name} className="chip-pop rounded-full border-[1.5px] border-ink px-3 py-1 text-sm font-bold leading-snug">
+                              {s.name}
+                            </li>
+                          ))}
+                        </Reveal>
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -69,9 +88,9 @@ export function Journey({ experiences, education, certifications, metrics, categ
             {certifications.length > 0 && (
               <>
                 <h3 className="mt-9 text-2xl font-extrabold tracking-[-0.03em] first:mt-0">Certifications</h3>
-                <ul className="mt-4 grid gap-4">
+                <Reveal as="ul" variant="stagger" className="mt-4 grid gap-4">
                   {certifications.map((c) => (
-                    <li key={c._id}>
+                    <li key={c._id} className="cert">
                       <p className="font-bold leading-snug">
                         {c.url ? (
                           <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
@@ -87,7 +106,7 @@ export function Journey({ experiences, education, certifications, metrics, categ
                       </p>
                     </li>
                   ))}
-                </ul>
+                </Reveal>
               </>
             )}
           </aside>
@@ -95,32 +114,20 @@ export function Journey({ experiences, education, certifications, metrics, categ
 
         {metrics.length > 0 && (
           <dl className="mt-20 grid gap-x-10 gap-y-12 md:grid-cols-3">
-            {metrics.map((m) => (
-              <div key={m._id} className="grid content-start">
+            {metrics.map((m, i) => (
+              <Reveal key={m._id} delay={i * 110} className="grid content-start">
                 <dt className="order-2 mt-3 text-xl font-bold leading-tight">{m.label}</dt>
                 <dd className="display order-1 text-[clamp(3rem,6vw,5.6rem)] text-ochre">
                   <MetricCounter value={m.value} prefix={m.prefix} suffix={m.suffix} />
                 </dd>
                 <dd className="order-3 mt-2 max-w-[38ch] text-paper/80">{m.explanation}</dd>
-              </div>
+              </Reveal>
             ))}
           </dl>
         )}
       </div>
 
-      <div aria-hidden className="tape mt-20">
-        <div className="tape-run">
-          {[0, 1].map((k) => (
-            <span key={k} className="flex shrink-0">
-              {[...tape, ...tape].map((t, i) => (
-                <span key={i} className="tape-item">
-                  {t}
-                </span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
+      <Marquee items={[...tape, ...tape]} className="tape mt-20" itemClassName="tape-item" />
     </section>
   );
 }

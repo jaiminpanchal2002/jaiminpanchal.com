@@ -113,6 +113,45 @@ test.describe("contact form", () => {
   });
 });
 
+test.describe("motion", () => {
+  test("the form is visible again after sending and choosing another message", async ({ page }) => {
+    await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true } }));
+    await page.goto("/contact");
+    await page.getByLabel("Name", { exact: true }).fill("Priya Shah");
+    await page.getByLabel("Email", { exact: true }).fill("priya@example.com");
+    await page.getByLabel("Subject").fill("Role on our platform team");
+    await page.getByLabel("Message", { exact: true }).fill("Hello Jaimin, we'd like to talk about a senior role.");
+    await page.getByLabel(/I agree/).check();
+    await page.getByRole("button", { name: /send message/i }).click();
+    await expect(page.getByText("Message received.")).toBeVisible();
+    await page.getByRole("button", { name: "Send another message" }).click();
+    await expect(page.locator("form")).toHaveAttribute("data-inview", "");
+  });
+
+  test("the page behind the open menu does not scroll", async ({ page, isMobile }) => {
+    test.skip(isMobile, "mouse wheel only");
+    await page.addInitScript(() => localStorage.setItem("jp-experience", JSON.stringify({ quality: "off", smoothScroll: true })));
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/lenis/);
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.waitForTimeout(900);
+    await page.mouse.move(600, 500);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test("reduced motion shows everything without scrolling effects", async ({ browser }) => {
+    const ctx = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto("/");
+    const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], [data-reveal] > *, .split-inner, .scrub-text span, .desk-thing")].filter((e) => getComputedStyle(e).opacity !== "1").length);
+    expect(hidden).toBe(0);
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await ctx.close();
+  });
+});
+
 test.describe("experience settings", () => {
   test("theme toggle switches to light and persists", async ({ page }) => {
     await page.goto("/");

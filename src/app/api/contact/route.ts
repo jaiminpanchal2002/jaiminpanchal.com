@@ -5,6 +5,7 @@ import { z } from "zod";
 import { createClient } from "next-sanity";
 import { contactSchema, inquiryTypes, MIN_FILL_MS } from "@/lib/contact-schema";
 import { rateLimit } from "@/lib/rate-limit";
+import { sendLeadToWhatsApp } from "@/lib/whatsapp";
 import { apiVersion, dataset, isSanityConfigured, projectId } from "@/sanity/env";
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
   const resendKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO_EMAIL;
   const writeToken = process.env.SANITY_API_WRITE_TOKEN;
+  // Started first, awaited last: runs alongside the email and the Studio copy. Never throws.
+  const whatsapp = sendLeadToWhatsApp({ ...data, type: inquiryLabel });
   let delivered = false;
   let stored = false;
 
@@ -89,6 +92,8 @@ export async function POST(request: Request) {
       console.error("[contact] Sanity store failed", (err as Error).message);
     }
   }
+
+  if (await whatsapp) delivered = true;
 
   if (!delivered && !stored) {
     if (process.env.NODE_ENV !== "production") {

@@ -10,6 +10,11 @@
   line-height: 1.04;
   padding-bottom: 0.08em;
 }
+/* Italics lean out of their box: give the word masks room so nothing is cut */
+.serif-answer .split-word {
+  padding: 0.06em 0.12em 0.2em 0.06em;
+  margin: -0.06em -0.12em -0.2em -0.06em;
+}
 
 /* In a layer so utilities on the element can move or recolour it */
 @layer components {
@@ -112,6 +117,8 @@
   background: #fff;
   padding: 0.85rem 0.85rem 1rem;
   box-shadow: 0 24px 50px -18px rgb(23 18 15 / 0.45);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 350ms var(--ease-out);
 }
 .selection-frame {
   position: absolute;
@@ -148,6 +155,46 @@
   font-weight: 800;
   white-space: nowrap;
   box-shadow: 3px 4px 0 var(--ink);
+  transition: scale 320ms var(--ease-pop), rotate 320ms var(--ease-pop);
+}
+/* A strip of facts under the story */
+.beat {
+  height: 100%;
+  padding: 1.35rem 1.4rem 1.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text-secondary);
+  background: var(--bg);
+  transition: translate 320ms var(--ease-pop), rotate 320ms var(--ease-pop), box-shadow 320ms var(--ease-out), background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.beat h3 {
+  color: var(--text);
+}
+.chip-pop {
+  transition: translate 260ms var(--ease-pop), rotate 260ms var(--ease-pop), background-color 220ms ease, color 220ms ease;
+}
+@media (hover: hover) {
+  .sticker:hover {
+    scale: 1.1;
+    rotate: 0deg;
+  }
+  .beat:hover {
+    translate: 0 -4px;
+    rotate: -1.5deg;
+    background: var(--ochre);
+    border-color: var(--ink);
+    box-shadow: 6px 8px 0 var(--text);
+  }
+  .beat:hover,
+  .beat:hover h3 {
+    color: var(--ink);
+  }
+  .chip-pop:hover {
+    translate: 0 -2px;
+    rotate: -3deg;
+    background: var(--ochre);
+    color: var(--ink);
+  }
 }
 
 /* ── Process: sticky stage ─────────────────────────────────────
@@ -209,6 +256,10 @@
       translate: -50% 0;
       width: auto;
       height: min(78svh, 740px);
+      transform: translateY(calc(var(--below, 0) * 45%));
+    }
+    .mascot-disc {
+      animation: disc-beat 520ms var(--ease-pop);
     }
     .process-steps {
       position: absolute;
@@ -271,6 +322,81 @@
   }
 }
 
+@keyframes disc-beat {
+  from {
+    scale: 0.9;
+  }
+}
+
+/* ── Journey stops ─────────────────────────────────────────── */
+.stop-dot {
+  position: absolute;
+  top: 2rem;
+  left: calc(-1.75rem - 2px);
+  width: 19px;
+  height: 19px;
+  margin-left: -3px;
+  border: 3px solid var(--plum);
+  border-radius: 50%;
+  background: #8d7a80;
+  transition: background-color 300ms ease 250ms, scale 500ms var(--ease-pop) 250ms;
+}
+.stop:has([data-inview]) .stop-dot {
+  background: var(--ochre);
+}
+@media (min-width: 768px) {
+  .stop-dot {
+    left: calc(-2.5rem - 2px);
+  }
+}
+/* Ochre floods the card from wherever the mouse is */
+.stop-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out), color 120ms ease, border-color 220ms ease;
+}
+.stop-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 220%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ochre);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 600ms var(--ease-out);
+}
+/* Certificates: a marker stroke behind the name */
+
+.cert p:first-child {
+  background: linear-gradient(var(--ochre), var(--ochre)) 0 92% / 0 0.5em no-repeat;
+  transition: background-size 420ms var(--ease-out);
+}
+.cert p:first-child {
+  width: fit-content;
+}
+@media (hover: hover) {
+  .stop:hover .stop-dot {
+    scale: 1.35;
+    transition-delay: 0ms;
+  }
+  .stop-card:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+    box-shadow: 8px 10px 0 var(--ink);
+  }
+  .stop-card:hover::before {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .cert:hover p:first-child {
+    background-size: 100% 0.5em;
+  }
+}
+
 /* ── Journey tape ──────────────────────────────────────────── */
 .tape {
   padding-block: 0.9rem;
@@ -278,11 +404,6 @@
   background: var(--ochre);
   color: var(--ink);
   border-block: 1.5px solid var(--ink);
-}
-.tape-run {
-  display: flex;
-  width: max-content;
-  animation: tape 70s linear infinite;
 }
 .tape-item {
   display: flex;
@@ -298,9 +419,29 @@
   margin-inline: 1.1rem;
   font-weight: 500;
 }
-@keyframes tape {
-  to {
-    transform: translateX(-50%);
+
+/* ── Footer sign-off ───────────────────────────────────────── */
+.sign-off {
+  display: flex;
+  align-items: center;
+  font-size: clamp(3.2rem, 9vw, 8.5rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--paper) 60%, transparent);
+  transition: color 300ms ease;
+}
+.sign-off::after {
+  content: "/";
+  margin-inline: 0.35em;
+  color: var(--ochre);
+  -webkit-text-stroke: 0;
+}
+@media (hover: hover) {
+  .sign-off:hover {
+    color: var(--ochre);
   }
 }
 
@@ -342,18 +483,6 @@
   }
   .work-card:hover .work-view {
     transform: translate(-50%, -50%) scale(1);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.js:not([data-motion="reduced"]) .card-in {
-    animation: card-in 600ms var(--ease-out) both;
-    animation-delay: calc(var(--i) * 45ms);
-  }
-}
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(36px);
   }
 }
 
@@ -399,6 +528,42 @@
 @keyframes intro-letter {
   from {
     transform: translateY(105%);
+  }
+}
+
+.intro[data-leaving] .intro-letter {
+  animation: intro-letter-out 420ms cubic-bezier(0.55, 0, 0.9, 0.4) forwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+@keyframes intro-letter-out {
+  to {
+    transform: translateY(-110%);
+  }
+}
+
+/* ── Contact form ──────────────────────────────────────────── */
+.field-error {
+  animation: nudge 360ms var(--ease-out);
+}
+@keyframes nudge {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+}
+.sent-card {
+  animation: pop 420ms var(--ease-pop);
+}
+.sent-tick {
+  stroke-dasharray: 1;
+  animation: draw 480ms var(--ease-in-out) 220ms backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
   }
 }
 

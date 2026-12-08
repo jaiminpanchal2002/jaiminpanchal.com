@@ -5,18 +5,20 @@ import { useEffect, useRef } from "react";
 import { useExperience } from "@/components/layout/ExperienceProvider";
 
 const MAP = "/images/jaimin-cutout-map.webp"; // small copy of the cutout, used for particle colours
+const HOLE = 95; // radius in px of the hole the mouse opens
 const STRIDE = 8; // homeX, homeY, x, y, vx, vy, scatterX, scatterY
 
 /**
  * The owner's photo, cut out, on an ochre disc. Particles in the photo's own colours assemble
  * first and the photo fades in over them (CSS only, so it appears even if the canvas fails).
- * Scrolling away scatters them again.
+ * Scrolling away scatters them again, and the mouse opens a hole in the photo where they dodge it.
  * Reduced motion and no JS: just the photo.
  */
 export function HeroPortrait({ name }: { name: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const figureRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
+  const discRef = useRef<HTMLSpanElement>(null);
   const { reduceMotion } = useExperience();
 
   useEffect(() => {
@@ -37,8 +39,12 @@ export function HeroPortrait({ name }: { name: string }) {
     let data = new Float32Array(0);
     let groups: { to: number; color: string }[] = [];
     let built = "";
+    const origin = { x: 0, y: 0, w: 0, h: 0 }; // the figure inside the hero
     let assembling = true; // until the photo has faded in over the dots
     let lastScatter = 0;
+    const disc = discRef.current;
+    // Pointer in hero coordinates; `hole` and the lean ease towards their targets every frame
+    const mouse = { x: 0, y: 0, on: 0, hole: 0, tx: 0, ty: 0, lx: 0, ly: 0 };
     const img = new window.Image();
 
     const build = () => {
@@ -46,6 +52,7 @@ export function HeroPortrait({ name }: { name: string }) {
       const heroBox = hero.getBoundingClientRect();
       const box = figure.getBoundingClientRect();
       built = `${hero.clientWidth}x${hero.clientHeight}`;
+      Object.assign(origin, { x: box.left - heroBox.left, y: box.top - heroBox.top, w: box.width, h: box.height });
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(hero.clientWidth * dpr);
       canvas.height = Math.round(hero.clientHeight * dpr);
@@ -106,23 +113,48 @@ export function HeroPortrait({ name }: { name: string }) {
       const scatter = Math.min(1, Math.max(0, (-top / window.innerHeight - 0.12) / 0.75));
       if (scatter !== lastScatter) awake = Math.max(awake, 60);
       lastScatter = scatter;
+      const opening = mouse.on * (1 - Math.min(1, scatter * 5));
+      mouse.hole += (opening - mouse.hole) * 0.12;
+      mouse.lx += (mouse.tx - mouse.lx) * 0.07;
+      mouse.ly += (mouse.ty - mouse.ly) * 0.07;
+      const moving = mouse.hole > 0.01 || Math.abs(mouse.tx - mouse.lx) + Math.abs(mouse.ty - mouse.ly) > 0.02;
+      if (moving) awake = Math.max(awake, 2);
       if (awake <= 0) return;
       awake--;
       if (awake === 0) assembling = false;
 
       photo.style.opacity = String(Math.max(0, 1 - scatter * 5));
+      const px = mouse.lx * 10;
+      const py = mouse.ly * 6;
+      photo.style.translate = `${px.toFixed(2)}px ${py.toFixed(2)}px`;
+      if (disc) disc.style.translate = `${(-px * 1.6).toFixed(2)}px ${(-py * 1.6).toFixed(2)}px`;
+      const radius = mouse.hole * HOLE;
+      const open = radius > 2 && !assembling;
+      const mask = open ? `radial-gradient(circle ${radius.toFixed(1)}px at ${(mouse.x - origin.x - px).toFixed(1)}px ${(mouse.y - origin.y - py).toFixed(1)}px, transparent 55%, #000 100%)` : "";
+      photo.style.maskImage = mask;
+      photo.style.setProperty("-webkit-mask-image", mask);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, hero.clientWidth, hero.clientHeight);
-      if (!assembling && scatter === 0) return; // the photo covers the dots
+      if (!assembling && scatter === 0 && !open) return; // the photo covers the dots
       ctx.globalAlpha = 1 - scatter * 0.9;
       let i = 0;
       for (const g of groups) {
         ctx.fillStyle = g.color;
         for (; i < g.to; i++) {
           const o = i * STRIDE;
-          data[o + 4] = (data[o + 4] + (data[o] + data[o + 6] * scatter - data[o + 2]) * 0.05) * 0.84;
-          data[o + 5] = (data[o + 5] + (data[o + 1] + data[o + 7] * scatter - data[o + 3]) * 0.05) * 0.84;
+          if (open) {
+            const dx = data[o + 2] - mouse.x;
+            const dy = data[o + 3] - mouse.y;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d < radius) {
+              const push = ((radius - d) / radius) * 2.6;
+              data[o + 4] += (dx / d) * push;
+              data[o + 5] += (dy / d) * push;
+            }
+          }
+          data[o + 4] = (data[o + 4] + (data[o] + px + data[o + 6] * scatter - data[o + 2]) * 0.05) * 0.84;
+          data[o + 5] = (data[o + 5] + (data[o + 1] + py + data[o + 7] * scatter - data[o + 3]) * 0.05) * 0.84;
           data[o + 2] += data[o + 4];
           data[o + 3] += data[o + 5];
           ctx.fillRect(data[o + 2], data[o + 3], dot, dot);
@@ -139,6 +171,21 @@ export function HeroPortrait({ name }: { name: string }) {
       play();
     };
     img.src = MAP;
+
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+      mouse.tx = (mouse.x / r.width - 0.5) * 2;
+      mouse.ty = (mouse.y / r.height - 0.5) * 2;
+      mouse.on = mouse.x > origin.x && mouse.x < origin.x + origin.w && mouse.y > origin.y && mouse.y < origin.y + origin.h ? 1 : 0;
+    };
+    const leave = () => {
+      mouse.on = mouse.tx = mouse.ty = 0;
+    };
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerleave", leave);
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
@@ -160,14 +207,17 @@ export function HeroPortrait({ name }: { name: string }) {
       clearTimeout(timer);
       io.disconnect();
       ro.disconnect();
-      photo.style.opacity = "";
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", leave);
+      photo.style.cssText = "";
+      if (disc) disc.style.translate = "";
     };
   }, [reduceMotion]);
 
   return (
     <div className="hero-portrait">
       <div ref={figureRef} className="hero-figure">
-        <span aria-hidden className="hero-disc" />
+        <span ref={discRef} aria-hidden className="hero-disc" />
         {/* The canvas is positioned against the hero section, so particles can fly past the figure */}
         <div ref={photoRef} className="relative -z-[1] size-full">
           <Image src="/images/jaimin-cutout.webp" alt={`${name} in sunglasses and a dark plum shirt, one hand in a jeans pocket`} width={968} height={1628} priority sizes="(min-width: 1024px) 560px, 60vw" className="hero-photo size-full object-contain" />

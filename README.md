@@ -11,9 +11,9 @@ Cinematic, CMS-driven personal brand platform for **Jaimin Panchal**, AI Full St
 | Framework | Next.js 16 App Router (Cache Components + Partial Prefetching), React 19, TypeScript strict |
 | Styling | Tailwind CSS v4, semantic CSS tokens (`src/app/globals.css`), Archivo variable (expanded + normal widths), Radix primitives, Lucide icons |
 | 3D | Three.js + React Three Fiber + drei (optional Universe page only), lazy-loaded |
-| Motion | GSAP + ScrollTrigger (scroll-scrubbed sequences), Motion for React (UI transitions), CSS (reveals, entrances), Lenis (opt-in) |
+| Motion | GSAP + ScrollTrigger (scroll-scrubbed sequences), Motion for React (UI transitions), CSS (reveals, entrances), Lenis (smooth wheel scroll) |
 | CMS | Sanity Studio embedded at `/studio`, next-sanity, draft mode + Presentation tool |
-| Forms | React Hook Form + Zod (shared client/server schema), Resend |
+| Forms | React Hook Form + Zod (shared client/server schema), Resend, WhatsApp Cloud API |
 | Tests | Vitest (unit), Playwright + axe-core (E2E, accessibility) |
 
 ## Quick start

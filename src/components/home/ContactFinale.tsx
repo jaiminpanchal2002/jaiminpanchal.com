@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Clock } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { Reveal } from "@/components/motion/Reveal";
 import { Ghost, TwoTone } from "@/components/ui/TwoTone";
 import type { HomePage, Profile } from "@/content/types";
 
@@ -23,13 +24,13 @@ export function ContactFinale({ home, profile, headingLevel = "h2" }: { home: Ho
           {home.collaborationInterests.length > 0 && (
             <div>
               <h3 className="text-lg font-bold text-fg">Open to</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <Reveal as="ul" variant="stagger" className="mt-3 flex flex-wrap gap-2">
                 {home.collaborationInterests.map((i) => (
-                  <li key={i} className="rounded-full border border-line-strong px-3.5 py-1.5 font-medium">
+                  <li key={i} className="chip-pop rounded-full border border-line-strong px-3.5 py-1.5 font-medium">
                     {i}
                   </li>
                 ))}
-              </ul>
+              </Reveal>
             </div>
           )}
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">

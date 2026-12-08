@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Marquee } from "@/components/motion/Marquee";
 import { cacheLife } from "next/cache";
 import type { NavItem, Profile } from "@/content/types";
 
@@ -9,10 +10,11 @@ async function CopyrightYear() {
 }
 
 export function Footer({ links, profile }: { links: NavItem[]; profile: Profile }) {
-  const link = "underline-offset-4 hover:text-ochre hover:underline";
+  const link = "link-sweep hover:text-ochre";
   return (
     <footer className="no-print relative z-[1] overflow-hidden bg-ink text-paper">
-      <div className="container-site grid gap-12 pt-16 pb-10 md:grid-cols-[1.2fr_1.6fr]">
+      <Marquee items={Array(4).fill("Let's build something real")} className="pt-14" itemClassName="sign-off" speed={2} />
+      <div className="container-site grid gap-12 pt-14 pb-10 md:grid-cols-[1.2fr_1.6fr]">
         <div className="grid content-start gap-4">
           <p className="font-display text-[length:var(--step-2)] font-extrabold leading-tight tracking-[-0.03em]">{profile.headline}</p>
           <p className="text-paper/70">

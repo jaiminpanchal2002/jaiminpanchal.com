@@ -4,7 +4,8 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useInViewAttr } from "@/components/motion/Reveal";
 import { contactSchema, inquiryTypes, type ContactInput } from "@/lib/contact-schema";
 import { buttonClass } from "@/components/ui/styles";
 import { cn } from "@/lib/utils";
@@ -22,7 +23,7 @@ function Field({ id, label, error, optional, children }: { id: string; label: st
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
+        <p id={`${id}-error`} role="alert" className="field-error text-sm text-danger">
           {error}
         </p>
       )}
@@ -32,6 +33,7 @@ function Field({ id, label, error, optional, children }: { id: string; label: st
 
 export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   const startedAt = useRef(0);
+  const formRef = useInViewAttr<HTMLFormElement>();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   // Record when the visitor first saw the form (anti-spam timing). Set after mount, not during render.
   useEffect(() => {
@@ -74,9 +76,11 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
 
   if (status.kind === "sent") {
     return (
-      <div role="status" className="grid gap-4 rounded-[var(--radius-lg)] border border-line-strong bg-surface/60 p-8">
+      <div role="status" className="sent-card grid gap-4 rounded-[var(--radius-lg)] border border-line-strong bg-surface/60 p-8">
         <span className="grid size-11 place-items-center rounded-full bg-success/15 text-success">
-          <Check className="size-5" aria-hidden />
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path pathLength={1} className="sent-tick" d="M4.5 12.5L10 18L20 6.5" />
+          </svg>
         </span>
         <p className="font-display text-[length:var(--step-2)] text-fg">Message received.</p>
         <p className="text-fg-2">Thank you for reaching out. I read every message and will reply to the email you provided.</p>
@@ -91,7 +95,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
   const aria = (k: keyof ContactInput, id: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `${id}-error` : undefined });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5" aria-describedby="contact-privacy">
+    <form onSubmit={handleSubmit(onSubmit)} ref={formRef} data-reveal="stagger" noValidate className="grid gap-5" aria-describedby="contact-privacy">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="name" label="Name" error={err("name")}>
           <input id="name" autoComplete="name" className={fieldClass} {...aria("name", "name")} {...register("name")} />
@@ -162,7 +166,7 @@ export function ContactForm({ fallbackEmail }: { fallbackEmail?: string }) {
             </>
           ) : (
             <>
-              Send message <ArrowRight className="size-4" aria-hidden />
+              Send message <ArrowRight className="btn-arrow size-4" aria-hidden />
             </>
           )}
         </button>

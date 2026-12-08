@@ -19,6 +19,10 @@ export function Process({ steps }: { steps: { title: string; body: string }[] })
     setActive((cur) => (cur === next ? cur : next));
   });
 
+  // The mascot climbs into the stage as it arrives. A CSS variable, so the static list is unaffected.
+  const { scrollYProgress: arrival } = useScroll({ target: ref, offset: ["start end", "start start"] });
+  useMotionValueEvent(arrival, "change", (v) => ref.current?.style.setProperty("--below", (1 - v).toFixed(3)));
+
   return (
     <section ref={ref} aria-labelledby="process-title" className="process bg-denim text-ink" style={{ "--steps": steps.length } as React.CSSProperties}>
       <div className="process-stage relative isolate overflow-hidden">

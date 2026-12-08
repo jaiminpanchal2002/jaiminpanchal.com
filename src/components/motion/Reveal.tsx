@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, Fragment, useEffect, useRef } from "react";
+import { createElement, Fragment, useCallback } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,16 +24,14 @@ function getObserver() {
   return observer;
 }
 
+/** Callback ref, so an element that is removed and rendered again is observed again. */
 export function useInViewAttr<T extends Element>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
+  return useCallback((el: T | null) => {
     const io = getObserver();
     if (!el || !io) return;
     io.observe(el);
     return () => io.unobserve(el);
   }, []);
-  return ref;
 }
 
 type RevealProps = {
@@ -41,7 +39,8 @@ type RevealProps = {
   children: React.ReactNode;
   className?: string;
   delay?: number; // ms
-  variant?: "rise" | "fade" | "wipe";
+  /** "stagger" animates the direct children one after another; the others animate the element itself. */
+  variant?: "rise" | "fade" | "wipe" | "left" | "right" | "tilt" | "drop" | "stagger";
 } & Omit<React.HTMLAttributes<HTMLElement>, "children">;
 
 /**

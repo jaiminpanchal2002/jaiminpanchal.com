@@ -17,7 +17,7 @@ type Ctx = Prefs & {
 };
 
 const STORAGE_KEY = "jp-experience";
-const DEFAULTS: Prefs = { motion: "system", quality: "auto", sound: false, smoothScroll: false };
+const DEFAULTS: Prefs = { motion: "system", quality: "auto", sound: false, smoothScroll: true };
 
 const ExperienceContext = createContext<Ctx | null>(null);
 

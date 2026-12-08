@@ -2,8 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { useExperience } from "@/components/layout/ExperienceProvider";
+import { usePointerVars } from "@/components/motion/Pointer";
+import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import type { projectImage } from "@/content/previews";
 
@@ -25,7 +28,7 @@ export function WorkGrid({ cards }: { cards: WorkCard[] }) {
 
   return (
     <>
-      <div role="group" aria-label="Filter projects" className="mt-8 flex flex-wrap gap-2">
+      <Reveal variant="stagger" role="group" aria-label="Filter projects" className="mt-8 flex flex-wrap gap-2">
         {[null, ...filters].map((f) => (
           <button
             key={f ?? "all"}
@@ -37,15 +40,15 @@ export function WorkGrid({ cards }: { cards: WorkCard[] }) {
             {f ?? "All"}
           </button>
         ))}
-      </div>
+      </Reveal>
       <ul className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-12">
         {shown.map((c, i) => {
           const span = filter ? (shown.length % 3 === 0 ? "md:col-span-4" : "md:col-span-6") : spans[i % spans.length];
           const height = filter ? "" : i < 2 || i > 4 ? "md:aspect-auto md:h-[clamp(17rem,31vw,27rem)]" : "md:aspect-auto md:h-[clamp(13rem,21vw,19rem)]";
           return (
-            <li key={`${filter}-${c.slug}`} className={cn("card-in min-w-0", span)} style={{ "--i": i } as React.CSSProperties}>
+            <Reveal as="li" key={`${filter}-${c.slug}`} variant={i % 2 ? "right" : "left"} delay={(i % 3) * 70} className={cn("min-w-0", span)}>
               <Card card={c} wide={span !== "md:col-span-4"} height={height} />
-            </li>
+            </Reveal>
           );
         })}
       </ul>
@@ -56,32 +59,25 @@ export function WorkGrid({ cards }: { cards: WorkCard[] }) {
 function Card({ card, wide, height }: { card: WorkCard; wide: boolean; height: string }) {
   const { reduceMotion } = useExperience();
 
-  // Writes CSS variables on the element: no React render per pointer move.
-  const move = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    if (reduceMotion || e.pointerType !== "mouse") return;
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--rx", `${(-((e.clientY - r.top) / r.height - 0.5) * 7).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2)}deg`);
-    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    el.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-  const leave = (e: React.PointerEvent<HTMLAnchorElement>) => {
-    e.currentTarget.style.setProperty("--rx", "0deg");
-    e.currentTarget.style.setProperty("--ry", "0deg");
-  };
+  const pointer = usePointerVars();
+  const frame = useRef<HTMLDivElement>(null);
+  // The picture is a little taller than its frame and slides inside it
+  const { scrollYProgress } = useScroll({ target: frame, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-5%", "5%"]);
 
   return (
-    <Link href={`/work/${card.slug}`} onPointerMove={move} onPointerLeave={leave} className="work-card group">
-      <div className={cn("work-frame relative aspect-[3/2]", height)}>
+    <Link href={`/work/${card.slug}`} {...pointer} className="work-card group">
+      <div ref={frame} className={cn("work-frame relative aspect-[3/2]", height)}>
         {card.image ? (
-          <Image
-            src={card.image.src}
-            alt={card.image.alt}
-            fill
-            sizes={wide ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
-            className="object-cover object-top transition-transform duration-700 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.04]"
-          />
+          <motion.div className="absolute inset-x-0 -inset-y-[6%]" style={reduceMotion ? undefined : { y }}>
+            <Image
+              src={card.image.src}
+              alt={card.image.alt}
+              fill
+              sizes={wide ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
+              className="object-cover object-top transition-transform duration-700 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.04]"
+            />
+          </motion.div>
         ) : (
           <span aria-hidden className="display absolute inset-0 grid place-items-center bg-sand p-6 text-center text-5xl text-ink">
             {card.title}

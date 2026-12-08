@@ -81,7 +81,7 @@ export function Mascot({ step, className }: { step: number; className?: string }
 
   return (
     <div ref={root} className={cn("relative", className)}>
-      <span aria-hidden className="absolute left-1/2 top-[7%] -z-10 aspect-square w-[88%] -translate-x-1/2 rounded-full bg-ochre" />
+      <span key={`disc-${step}`} aria-hidden className="mascot-disc absolute left-1/2 top-[7%] -z-10 aspect-square w-[88%] -translate-x-1/2 rounded-full bg-ochre" />
       <svg viewBox="0 0 480 560" role="img" aria-label="Illustration of Jaimin: short dark hair, beard and thick black glasses" className="block h-full w-full overflow-visible">
         <defs>
           <clipPath id="m-l"><ellipse data-p="clipL" cx="194" cy="252" rx="23" ry="15" /></clipPath>

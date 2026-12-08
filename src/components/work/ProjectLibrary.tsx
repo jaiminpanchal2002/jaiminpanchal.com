@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { LayoutGrid, List, Search, X } from "lucide-react";
 import { useExperience } from "@/components/layout/ExperienceProvider";
+import { Reveal } from "@/components/motion/Reveal";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/content/types";
@@ -142,7 +143,7 @@ export function ProjectLibrary({ projects, art }: { projects: Project[]; art: Re
       ) : (
         <motion.ul layout={!reduceMotion} className={cn("mt-10 grid gap-x-8 gap-y-14", view === "grid" ? "md:grid-cols-2" : "grid-cols-1 gap-y-0")}>
           <AnimatePresence initial={false}>
-            {results.map((p) => (
+            {results.map((p, i) => (
               <motion.li
                 key={p._id}
                 layout={!reduceMotion}
@@ -152,22 +153,24 @@ export function ProjectLibrary({ projects, art }: { projects: Project[]; art: Re
                 transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
                 className={view === "list" ? "border-t border-line last:border-b" : undefined}
               >
-                <Link href={`/work/${p.slug}`} className={cn("group", view === "list" ? "grid grid-cols-[6rem_1fr] items-center gap-6 py-5 md:grid-cols-[10rem_1fr_auto]" : "grid gap-5")}>
-                  <div className={cn("overflow-hidden rounded-[var(--radius-lg)] border border-line", view === "list" ? "aspect-[4/3]" : "aspect-[16/10]")}>
-                    <div className="h-full transition-transform duration-700 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.04]">{art[p.slug]}</div>
-                  </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-3 text-sm text-fg-3">
-                      <span>{p.category}</span>
-                      {p.year && <span>{p.year}</span>}
-                      {p.featured && <span className="text-accent-ink">Featured</span>}
-                      <VerificationBadge verified={p.verified} />
+                <Reveal variant={i % 2 ? "right" : "left"}>
+                  <Link href={`/work/${p.slug}`} className={cn("group", view === "list" ? "grid grid-cols-[6rem_1fr] items-center gap-6 py-5 md:grid-cols-[10rem_1fr_auto]" : "grid gap-5")}>
+                    <div className={cn("overflow-hidden rounded-[var(--radius-lg)] border border-line", view === "list" ? "aspect-[4/3]" : "aspect-[16/10]")}>
+                      <div className="h-full transition-transform duration-700 ease-[var(--ease-out)] [@media(hover:hover)]:group-hover:scale-[1.04]">{art[p.slug]}</div>
                     </div>
-                    <h2 className="mt-2 font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{p.title}</h2>
-                    {view === "grid" && <p className="mt-2 text-fg-2">{p.summary}</p>}
-                  </div>
-                  {view === "list" && <p className="hidden text-sm text-fg-3 md:block">{p.technologies.slice(0, 3).join(", ")}</p>}
-                </Link>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-fg-3">
+                        <span>{p.category}</span>
+                        {p.year && <span>{p.year}</span>}
+                        {p.featured && <span className="text-accent-ink">Featured</span>}
+                        <VerificationBadge verified={p.verified} />
+                      </div>
+                      <h2 className="mt-2 font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{p.title}</h2>
+                      {view === "grid" && <p className="mt-2 text-fg-2">{p.summary}</p>}
+                    </div>
+                    {view === "list" && <p className="hidden text-sm text-fg-3 md:block">{p.technologies.slice(0, 3).join(", ")}</p>}
+                  </Link>
+                </Reveal>
               </motion.li>
             ))}
           </AnimatePresence>

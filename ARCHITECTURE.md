@@ -48,10 +48,13 @@ The owner's reference is dhvl.in. The section sequence and type pairing follow i
 | Layer | Tool | Used for |
 | --- | --- | --- |
 | Entrances | CSS (`.rise`, `[data-reveal]`, `SplitHeading`) | Server-rendered text; visible without JS; one shared IntersectionObserver |
-| Scroll progress | Motion `useScroll` | Process steps, journey line. Pinning uses CSS `sticky` |
+| In-view entrances | `Reveal` variants `left`, `right`, `tilt`, `drop`, `stagger` | Cards, polaroid, chips, form fields. `TwoTone` headlines rise word by word |
+| Scroll progress | Motion `useScroll` | Process steps, journey line, sliding ghost words, `ScrubText`, `ScrollSpark`, project picture parallax, `Marquee` speed. Pinning uses CSS `sticky` |
+| Hero | GSAP SplitText + ScrollTrigger, canvas | Letters scatter with the particles; the mouse opens a hole in the photo |
+| Hover | CSS (`.btn-pop`, `.beat`, `.chip-pop`, `.stop-card`), `Pointer.tsx` | Lift and twist, colour flood from the pointer, 3D tilt, magnetic buttons. Mouse only |
 | UI transitions | Motion for React, GSAP | Menu clip-path, desk drag and springs, project filters, universe panels; GSAP drives the mascot and hero cursors |
 | 3D | R3F `useFrame` | Universe. Paused off-screen / hidden tab |
-| Smooth scroll | Lenis | Opt-in only, synced to the GSAP ticker |
+| Smooth scroll | Lenis | On by default for mouse wheels, can be turned off in settings; synced to the GSAP ticker; glides to same-page links |
 
 Reduced motion: OS preference or the in-site setting (`html[data-motion]`) collapses CSS animation, disables GSAP/parallax/magnetic effects, skips the intro and freezes 3D motion.
 
@@ -62,9 +65,9 @@ Reduced motion: OS preference or the in-site setting (`html[data-motion]`) colla
 ## Component map
 
 - `layout/`: Header, FullScreenMenu (Radix Dialog), SettingsPanel (theme, motion, quality, smooth scroll, sound), Footer, PageHeader/EmptyState, ScrollRail, ExperienceProvider, Providers, Wordmark
-- `motion/`: Reveal, SplitHeading, MetricCounter, SmoothScroll, AmbientSound
+- `motion/`: Reveal, SplitHeading, ScrubText, Marquee, ScrollSpark, Pointer (Magnetic, PointerCard), MetricCounter, SmoothScroll, AmbientSound
 - `three/`: UniverseScene, UniverseExperience
-- `home/`: Intro, Hero (HeroPortrait, SystemSketch), About, Process (Mascot), Journey (JourneyLine), Work (WorkGrid), Writing, ContactFinale, Desk; Timeline is used by /experience
+- `home/`: Intro, Hero (HeroLetters, HeroPortrait, SystemSketch), About, Process (Mascot), Journey (JourneyLine), Work (WorkGrid), Writing, ContactFinale, Desk; Timeline is used by /experience
 - `content/`: RichText (Portable Text), CodeBlock (Shiki, server), CopyButton, TableOfContents, PostIndex, BeforeAfter
 - `work/`: ProjectLibrary (search, filters, sort, grid/list), ProjectArt
 - `contact/`: ContactForm

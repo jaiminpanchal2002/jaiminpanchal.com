@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "seed:export": "tsx scripts/export-seed.ts",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "whatsapp:test": "tsx --env-file=.env.local scripts/whatsapp-test.ts",
     "seed:push": "tsx --env-file=.env.local scripts/push-seed.ts"
   },
   "dependencies": {

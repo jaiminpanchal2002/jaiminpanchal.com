@@ -32,7 +32,32 @@ Copy `.env.example`. In Vercel, add them under Project → Settings → Environm
 2. Set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
 3. With `SANITY_API_WRITE_TOKEN` set, every submission is also stored as a **Lead** in the Studio (status + private notes).
 
-If neither Resend nor Sanity storage is configured, production returns a clear "temporarily unavailable" error rather than pretending to deliver.
+### WhatsApp notifications
+
+Every accepted submission can also arrive on your own WhatsApp, with all the form fields. It uses Meta's official WhatsApp Cloud API.
+
+1. [developers.facebook.com/apps](https://developers.facebook.com/apps) → **Create app** → add the **WhatsApp** use case. Meta gives you a free test sender number.
+2. **WhatsApp → API setup**: copy the **Phone number ID** → `WHATSAPP_PHONE_NUMBER_ID`. Under "To", add your own WhatsApp number and confirm the code. Put the same number, with country code, in `WHATSAPP_TO`. The sender must be a different number from your own.
+3. [WhatsApp Manager](https://business.facebook.com/wa/manage/message-templates/) → **Create template**: category **Utility**, name `website_enquiry`, language **English**, variables as numbers, and this body:
+
+   ```text
+   New enquiry from your website.
+   Name: {{1}}
+   Email: {{2}}
+   Company: {{3}}
+   Type: {{4}}
+   Subject: {{5}}
+   Message: {{6}}
+   Reply to them by email.
+   ```
+
+   Wait until its status is **Active**. (For "English (US)", set `WHATSAPP_TEMPLATE_LANG=en_US`.)
+4. [Business settings](https://business.facebook.com/settings/system-users) → **System users**: add one, assign it the app and the WhatsApp account, then generate a token that never expires with `whatsapp_business_messaging` → `WHATSAPP_TOKEN`. The token on the API setup page expires within a day; use it for testing only.
+5. Put the three values in `.env.local` and run `npm run whatsapp:test`. When the message arrives, add them in Vercel and redeploy.
+
+Messages longer than one template allows arrive as numbered parts. Line breaks are flattened, because templates do not accept them.
+
+If no channel (Resend, WhatsApp or Sanity storage) is configured, production returns a clear "temporarily unavailable" error rather than pretending to deliver.
 
 ## 5. Deploy to Vercel
 

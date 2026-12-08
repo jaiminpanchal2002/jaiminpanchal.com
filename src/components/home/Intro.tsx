@@ -27,7 +27,7 @@ export function Intro({ enabled }: { enabled: boolean }) {
     setTimeout(() => {
       document.documentElement.removeAttribute("data-intro");
       setActive(false);
-    }, 650);
+    }, 850);
   }, []);
 
   useEffect(() => {
@@ -72,7 +72,8 @@ export function Intro({ enabled }: { enabled: boolean }) {
       aria-modal="true"
       aria-label="Intro animation"
       onClick={finish}
-      className="fixed inset-0 z-[var(--z-intro)] grid place-items-center bg-ink text-paper transition-[clip-path] duration-[650ms] ease-[var(--ease-in-out)]"
+      data-leaving={leaving || undefined}
+      className="intro fixed inset-0 z-[var(--z-intro)] grid place-items-center bg-ink text-paper transition-[clip-path] delay-200 duration-[650ms] ease-[var(--ease-in-out)]"
       style={{ clipPath: leaving ? "inset(0 0 100% 0)" : "inset(0 0 0 0)" }}
     >
       <p className="flex overflow-hidden px-[0.06em] pb-[0.1em] text-[clamp(5rem,20vw,17rem)] font-extrabold leading-none tracking-[-0.06em]">
