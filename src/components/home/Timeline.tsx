@@ -69,12 +69,12 @@ export function Timeline({ items, compact = false, preview = false }: { items: E
                   <span className="mt-2 block font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg">{e.role}</span>
                   <span className="mt-1 block text-fg-2">{e.company}</span>
                 </span>
-                <Plus className={cn("mt-2 size-5 text-fg-2 transition-transform duration-300 ease-[var(--ease-out)]", isOpen && "rotate-45 text-accent")} aria-hidden />
+                <Plus className={cn("mt-2 size-5 text-fg-2 transition-transform duration-300 ease-[var(--ease-out)]", isOpen && "rotate-45 text-accent-ink")} aria-hidden />
               </button>
               <div id={`exp-${e._id}`} hidden={!isOpen} className="px-5 pb-6 md:px-6">
                 <p className="max-w-[62ch] text-fg-2">{e.summary}</p>
                 {e.responsibilities.length > 0 && (
-                  <ul className="mt-4 grid gap-1.5 text-fg-2 list-disc pl-5 marker:text-accent">
+                  <ul className="mt-4 grid gap-1.5 text-fg-2 list-disc pl-5 marker:text-accent-ink">
                     {e.responsibilities.map((r) => (
                       <li key={r}>{r}</li>
                     ))}
@@ -83,7 +83,7 @@ export function Timeline({ items, compact = false, preview = false }: { items: E
                 {e.achievements.length > 0 && (
                   <div className="mt-5">
                     <h4 className="text-sm font-medium text-fg">Highlights</h4>
-                    <ul className="mt-2 grid gap-1.5 text-fg-2 list-disc pl-5 marker:text-accent">
+                    <ul className="mt-2 grid gap-1.5 text-fg-2 list-disc pl-5 marker:text-accent-ink">
                       {e.achievements.map((a) => (
                         <li key={a}>{a}</li>
                       ))}

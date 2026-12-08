@@ -1,0 +1,414 @@
+/* Section styling for the "Open desk" look. Tokens live in globals.css. */
+
+/* Second voice in section headlines (ui/TwoTone.tsx) */
+.serif-answer {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
+  padding-bottom: 0.08em;
+}
+
+/* In a layer so utilities on the element can move or recolour it */
+@layer components {
+  .ghost {
+    --ghost-ink: var(--text);
+    position: absolute;
+    left: -0.04em;
+    top: -0.08em;
+    font-family: var(--font-display);
+    font-size: clamp(10rem, 38vw, 42rem);
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ghost-ink) 13%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+}
+
+/* ── Hero portrait ─────────────────────────────────────────────
+   Stacking inside the hero section: disc, particles, photo, then the text. The figure itself
+   must not create a stacking context, so it is centred with margins, not transforms. */
+.hero-portrait {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 1.25rem;
+}
+.hero-figure {
+  --h: clamp(17rem, 47svh, 34rem);
+  position: relative;
+  height: var(--h);
+  width: calc(var(--h) * 0.5946);
+}
+.hero-disc {
+  position: absolute;
+  z-index: -3;
+  left: 50%;
+  top: 14%;
+  width: calc(var(--h) * 0.7);
+  aspect-ratio: 1;
+  margin-left: calc(var(--h) * -0.35);
+  border-radius: 50%;
+  background: var(--ochre);
+}
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .hero-figure {
+    --h: clamp(17rem, 58svh, 46rem);
+  }
+}
+@media (min-width: 1024px) {
+  .hero-portrait {
+    flex: none;
+    height: 0;
+    padding: 0;
+  }
+  .hero-figure {
+    --h: min(91svh, 76vw, 1040px);
+    position: absolute;
+    bottom: 0;
+    inset-inline: 22% 0;
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="reduced"]) .hero-photo {
+    animation: hero-photo 800ms ease 700ms both;
+  }
+  html.js:not([data-motion="reduced"]) .hero-disc {
+    animation: hero-disc 900ms var(--ease-out) 100ms both;
+  }
+  html[data-intro] :is(.hero-photo, .hero-disc) {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes hero-photo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hero-disc {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ── About: polaroid ───────────────────────────────────────── */
+.polaroid {
+  background: #fff;
+  padding: 0.85rem 0.85rem 1rem;
+  box-shadow: 0 24px 50px -18px rgb(23 18 15 / 0.45);
+}
+.selection-frame {
+  position: absolute;
+  inset: -0.7rem;
+  border: 1.5px dashed var(--accent-ink);
+  pointer-events: none;
+}
+.selection-frame i {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background: var(--bg);
+  border: 1.5px solid var(--accent-ink);
+}
+.selection-frame i:nth-child(odd) {
+  left: -6px;
+}
+.selection-frame i:nth-child(even) {
+  right: -6px;
+}
+.selection-frame i:nth-child(-n + 2) {
+  top: -6px;
+}
+.selection-frame i:nth-child(n + 3) {
+  bottom: -6px;
+}
+.sticker {
+  position: absolute;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+/* ── Process: sticky stage ─────────────────────────────────────
+   The base rules are the static list, used without JS and with reduced motion. */
+.process-stage {
+  display: grid;
+  gap: 2.5rem;
+  padding: var(--space-section) var(--gutter);
+}
+.process-mascot {
+  width: min(26rem, 80vw);
+  aspect-ratio: 480 / 560;
+  margin-inline: auto;
+}
+.process-steps {
+  display: grid;
+  gap: 2rem;
+}
+.process-ticks {
+  display: none;
+}
+.mascot-note {
+  position: absolute;
+  right: -3%;
+  top: 4%;
+  z-index: 2;
+  rotate: 5deg;
+  background: #fff;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: 18px 18px 18px 3px;
+  padding: 0.3rem 1rem 0.45rem;
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="reduced"]) {
+    .process {
+      height: calc(var(--steps) * 80svh + 20svh);
+    }
+    .process-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: block;
+      padding: 0;
+    }
+    .process-head {
+      position: absolute;
+      left: var(--gutter);
+      top: clamp(5rem, 13vh, 8rem);
+      z-index: 1;
+    }
+    .process-mascot {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      translate: -50% 0;
+      width: auto;
+      height: min(78svh, 740px);
+    }
+    .process-steps {
+      position: absolute;
+      left: var(--gutter);
+      bottom: clamp(4rem, 10vh, 6rem);
+      z-index: 2;
+      width: min(23rem, 28vw);
+    }
+    .process-steps li {
+      grid-area: 1 / 1;
+      align-self: end;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 200ms ease, transform 420ms var(--ease-out);
+    }
+    .process-steps li[data-active] {
+      opacity: 1;
+      transform: none;
+      transition-delay: 120ms;
+    }
+    .process-ticks {
+      position: absolute;
+      left: var(--gutter);
+      bottom: 2rem;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+    .mascot-note {
+      animation: pop 380ms var(--ease-out) both;
+    }
+    @media (max-width: 900px) {
+      .process-head {
+        top: 5.5rem;
+      }
+      .process-mascot {
+        height: min(46svh, 106vw);
+        bottom: 27svh;
+      }
+      .process-steps {
+        left: 0;
+        right: 0;
+        width: auto;
+        bottom: 0;
+        height: 27svh;
+        padding: 1rem var(--gutter) 0;
+        background: var(--denim);
+        border-top: 1.5px solid var(--ink);
+      }
+      .process-steps li {
+        align-self: start;
+      }
+      .process-ticks {
+        bottom: 1.4rem;
+      }
+      .mascot-note {
+        right: 0;
+      }
+    }
+  }
+}
+
+/* ── Journey tape ──────────────────────────────────────────── */
+.tape {
+  padding-block: 0.9rem;
+  overflow: hidden;
+  background: var(--ochre);
+  color: var(--ink);
+  border-block: 1.5px solid var(--ink);
+}
+.tape-run {
+  display: flex;
+  width: max-content;
+  animation: tape 70s linear infinite;
+}
+.tape-item {
+  display: flex;
+  align-items: center;
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.tape-item::after {
+  content: "/";
+  margin-inline: 1.1rem;
+  font-weight: 500;
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Work cards ────────────────────────────────────────────── */
+.work-card {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-lg);
+}
+.work-frame {
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 300ms var(--ease-out), box-shadow 300ms var(--ease-out);
+}
+.work-view {
+  position: absolute;
+  left: var(--mx, 50%);
+  top: var(--my, 40%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--ochre);
+  color: var(--ink);
+  font-weight: 800;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 240ms var(--ease-out);
+}
+@media (hover: hover) {
+  .work-card:hover .work-frame {
+    box-shadow: 8px 10px 0 var(--text);
+  }
+  .work-card:hover .work-view {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion="reduced"]) .card-in {
+    animation: card-in 600ms var(--ease-out) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+/* ── Desk mat (blueprint grid) ─────────────────────────────── */
+.desk-mat {
+  position: relative;
+  height: clamp(30rem, 58vw, 43rem);
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background-color: var(--blueprint);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.16) 1px, transparent 1px),
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+/* Stickers are wider relative to a phone: pull them in so none start outside the mat */
+@media (max-width: 639px) {
+  .desk-mat {
+    --desk-k: 0.84;
+  }
+}
+.desk-thing {
+  position: absolute;
+  color: var(--ink);
+  cursor: grab;
+  user-select: none;
+  box-shadow: 3px 7px 14px rgb(0 0 0 / 0.38);
+}
+.desk-thing:active {
+  cursor: grabbing;
+}
+.desk-flat {
+  box-shadow: none;
+  filter: drop-shadow(3px 8px 6px rgb(0 0 0 / 0.45));
+}
+
+/* ── Intro ─────────────────────────────────────────────────── */
+.intro-letter {
+  display: inline-block;
+  animation: intro-letter 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms + 80ms);
+}
+@keyframes intro-letter {
+  from {
+    transform: translateY(105%);
+  }
+}
+
+/* ── Wordmark colour follows the first section of the page ─── */
+.brand {
+  color: var(--text);
+}
+body:has(#hero-title) .brand {
+  color: var(--paper);
+}
+body:has(h1#contact-title) .brand {
+  color: var(--ink);
+}

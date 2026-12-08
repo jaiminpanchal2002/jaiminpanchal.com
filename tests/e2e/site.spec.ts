@@ -12,11 +12,21 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("hero mounts the WebGL lattice on capable desktops", async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones get the static artwork by design");
-  await page.addInitScript(() => localStorage.setItem("jp-experience", JSON.stringify({ motion: "system", quality: "high", sound: false, smoothScroll: false })));
+test("hero shows the portrait photo", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("section[aria-labelledby=hero-title] canvas")).toBeAttached({ timeout: 20_000 });
+  const photo = page.locator("section[aria-labelledby=hero-title] img");
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+});
+
+test("project filter narrows the home grid", async ({ page }) => {
+  await page.goto("/");
+  const work = page.locator("#work");
+  const before = await work.getByRole("listitem").count();
+  const chip = work.getByRole("group", { name: "Filter projects" }).getByRole("button").nth(1);
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  expect(await work.getByRole("listitem").count()).toBeLessThan(before);
 });
 
 test.describe("routes", () => {
@@ -171,7 +181,7 @@ test.describe("layout and accessibility", () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("I build digital products");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Jaimin Panchal");
     await expect(page.getByText("More than code.")).toBeVisible();
     await ctx.close();
   });
@@ -200,6 +210,8 @@ test.describe("SEO endpoints", () => {
   test("verified projects are indexable and listed in the sitemap", async ({ page, request }) => {
     await page.goto("/work/feedbackiq");
     expect(await page.locator('meta[name="robots"]').count()).toBe(0);
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(ld.some((t) => t.includes("SoftwareSourceCode"))).toBe(true);
     expect(await (await request.get("/sitemap.xml")).text()).toContain("/work/feedbackiq");
   });
 

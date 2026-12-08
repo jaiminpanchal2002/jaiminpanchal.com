@@ -54,7 +54,7 @@ async function Article({ params }: { params: PageProps<"/blog/[slug]">["params"]
         <h1 className="display mt-4 max-w-[20ch] text-[length:var(--step-5)]">{post.title}</h1>
         <p className="mt-6 max-w-[60ch] text-[length:var(--step-1)] leading-snug text-fg-2">{post.excerpt}</p>
         <p className="mt-8 text-sm text-fg-3">
-          By <Link href="/about" className="text-fg underline decoration-accent underline-offset-4 hover:text-accent">{profile.name}</Link>
+          By <Link href="/about" className="text-fg underline decoration-accent underline-offset-4 hover:text-accent-ink">{profile.name}</Link>
           {" on "}
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
           {post.updatedAt && (

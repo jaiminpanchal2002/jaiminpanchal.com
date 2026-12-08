@@ -22,7 +22,7 @@ export function buildDocs(): Doc[] {
   const projectRefs = (slugs: string[]) => slugs.filter((s) => verifiedProjects.has(s)).map((s) => ref(`project-${s}`));
 
   const s = seed.siteSettings;
-  docs.push({ _id: "siteSettings", _type: "siteSettings", siteName: s.siteName, tagline: s.tagline, description: s.description, url: s.url, defaultTheme: s.defaultTheme, animationPreset: s.animationPreset, introEnabled: s.introEnabled });
+  docs.push({ _id: "siteSettings", _type: "siteSettings", siteName: s.siteName, tagline: s.tagline, description: s.description, url: s.url, animationPreset: s.animationPreset, introEnabled: s.introEnabled });
   docs.push({ _id: "navigation", _type: "navigation", main: keyed(s.mainNav), footer: keyed(s.footerNav) });
 
   const p = seed.profile;

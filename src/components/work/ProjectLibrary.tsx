@@ -160,10 +160,10 @@ export function ProjectLibrary({ projects, art }: { projects: Project[]; art: Re
                     <div className="flex flex-wrap items-center gap-3 text-sm text-fg-3">
                       <span>{p.category}</span>
                       {p.year && <span>{p.year}</span>}
-                      {p.featured && <span className="text-accent">Featured</span>}
+                      {p.featured && <span className="text-accent-ink">Featured</span>}
                       <VerificationBadge verified={p.verified} />
                     </div>
-                    <h2 className="mt-2 font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent">{p.title}</h2>
+                    <h2 className="mt-2 font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{p.title}</h2>
                     {view === "grid" && <p className="mt-2 text-fg-2">{p.summary}</p>}
                   </div>
                   {view === "list" && <p className="hidden text-sm text-fg-3 md:block">{p.technologies.slice(0, 3).join(", ")}</p>}

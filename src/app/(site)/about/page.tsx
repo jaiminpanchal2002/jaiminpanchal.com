@@ -7,7 +7,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { buttonClass } from "@/components/ui/styles";
 import { getCertifications, getEducation, getExperiences, getProfile } from "@/content/api";
-import { imageUrl } from "@/sanity/image";
 import { jsonLd, pageMetadata, profilePageJsonLd } from "@/lib/seo";
 import { formatRange } from "@/lib/utils";
 
@@ -20,66 +19,51 @@ export const metadata: Metadata = pageMetadata({
 
 export default async function AboutPage() {
   const [profile, education, certifications, experiences] = await Promise.all([getProfile(), getEducation(), getCertifications(), getExperiences()]);
-  const portrait = imageUrl(profile.portrait, 1000);
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(profilePageJsonLd(profile))} />
       <PageHeader title={profile.name} intro={`Engineer by training, product-minded by choice. ${profile.title} at PrimeQA Solutions in ${profile.location}.`} />
 
-      {/* Introduction + portrait */}
-      <section className="container-site grid gap-14 pb-[var(--space-section)] lg:grid-cols-[1.4fr_1fr]">
+      {/* Introduction + photo. Facts sit under the bio so both columns end together. */}
+      <section className="container-site grid gap-x-16 gap-y-12 pb-[var(--space-section)] lg:grid-cols-[1.25fr_1fr]">
+        <Reveal variant="fade" className="lg:order-2">
+          <Image
+            src="/images/jaimin-street.webp"
+            alt={`${profile.name} in sunglasses and a dark plum shirt on a city street`}
+            width={720}
+            height={900}
+            priority
+            sizes="(min-width: 1400px) 570px, (min-width: 1024px) 42vw, 100vw"
+            className="aspect-[4/5] w-full rounded-[var(--radius-xl)] border-[1.5px] border-line-strong object-cover lg:sticky lg:top-24"
+          />
+        </Reveal>
         <div>
           <RichText value={profile.bio} className="prose-jp text-[length:var(--step-1)] leading-relaxed" />
-        </div>
-        <Reveal variant="fade" className="lg:pt-2">
-          {/* Profile card: portrait shown at a size the source photo supports (no upscaling blur). */}
-          <div className="grid gap-6 rounded-[var(--radius-xl)] border border-line bg-bg-raised p-8">
-            {portrait && (
-              <div className="flex items-center gap-5">
-                <Image
-                  src={portrait}
-                  alt={profile.portrait?.alt ?? `Portrait of ${profile.name}`}
-                  width={176}
-                  height={176}
-                  priority
-                  className="size-28 rounded-full border border-line-strong object-cover"
-                />
-                <div>
-                  <p className="font-display text-lg font-semibold text-fg">{profile.name}</p>
-                  <p className="text-sm text-fg-2">{profile.title}</p>
-                </div>
+          <dl className="mt-10 grid gap-6 border-t border-line pt-8 sm:grid-cols-2">
+            <div>
+              <dt className="text-sm text-fg-3">Based in</dt>
+              <dd className="mt-1 font-bold text-fg">{profile.location}</dd>
+            </div>
+            {profile.currentFocus && (
+              <div>
+                <dt className="text-sm text-fg-3">Focus</dt>
+                <dd className="mt-1 font-bold text-fg">{profile.currentFocus}</dd>
               </div>
             )}
-              <dl className="grid gap-5 text-sm">
-                <div>
-                  <dt className="text-fg-3">Based in</dt>
-                  <dd className="mt-1 text-fg">{profile.location}</dd>
-                </div>
-                <div>
-                  <dt className="text-fg-3">Currently</dt>
-                  <dd className="mt-1 text-fg">{profile.title}</dd>
-                </div>
-                {profile.currentFocus && (
-                  <div>
-                    <dt className="text-fg-3">Focus</dt>
-                    <dd className="mt-1 text-fg">{profile.currentFocus}</dd>
-                  </div>
-                )}
-              </dl>
-            {profile.socialLinks.length > 0 && (
-              <ul className="flex flex-wrap gap-2 border-t border-line pt-5">
-                {profile.socialLinks.map((s) => (
-                  <li key={s.url}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer me" className="pressable inline-flex items-center rounded-full border border-line-strong px-4 py-2 text-sm text-fg hover:bg-surface">
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </Reveal>
+          </dl>
+          {profile.socialLinks.length > 0 && (
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {profile.socialLinks.map((s) => (
+                <li key={s.url}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer me" className={buttonClass("secondary")}>
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
 
       {/* Philosophy: manifesto-scale type */}

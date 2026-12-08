@@ -1,23 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Bricolage_Grotesque, Caveat, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, KEYWORDS, SITE_URL } from "@/lib/site";
 
-// One family, two widths. Reading text: Archivo (normal width). Display/nav: static expanded
-// instances of Archivo (wdth 125), self-hosted so no browser has to apply a width axis.
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap" });
-const archivoExpanded = localFont({
-  src: [
-    { path: "../fonts/archivo-expanded-500.woff2", weight: "500" },
-    { path: "../fonts/archivo-expanded-600.woff2", weight: "600" },
-    { path: "../fonts/archivo-expanded-800.woff2", weight: "800" },
-  ],
-  variable: "--font-archivo-expanded",
-  display: "swap",
-});
+// Bricolage Grotesque carries everything; the serif italic answers it in second headline lines
+// and the handwriting only appears on the polaroid and desk notes.
+const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-instrument", display: "swap" });
+const caveat = Caveat({ subsets: ["latin"], weight: "600", variable: "--font-caveat", display: "swap", preload: false });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,7 +23,7 @@ export const metadata: Metadata = {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
     other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION } : undefined,
   },
-  applicationName: "JAIMIN / BEYOND CODE",
+  applicationName: "Jaimin Panchal",
   authors: [{ name: "Jaimin Panchal", url: SITE_URL }],
   creator: "Jaimin Panchal",
   openGraph: { siteName: "Jaimin Panchal", locale: "en_IN", type: "website", title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, url: "/" },
@@ -42,10 +33,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0b0d" },
-    { media: "(prefers-color-scheme: light)", color: "#eeeff1" },
+    { media: "(prefers-color-scheme: dark)", color: "#15110f" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf7ee" },
   ],
-  colorScheme: "dark light",
+  colorScheme: "light dark",
 };
 
 // Applies the stored motion preference before first paint (prevents an animation flash
@@ -56,7 +47,7 @@ const motionBootScript = `(function(){var d=document.documentElement;d.classList
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${archivo.variable} ${archivoExpanded.variable} ${geistMono.variable}`}>
+    <html lang="en" data-theme="light" suppressHydrationWarning className={`${bricolage.variable} ${instrument.variable} ${caveat.variable} ${geistMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
       </head>

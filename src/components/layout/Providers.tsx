@@ -5,9 +5,9 @@ import { ExperienceProvider } from "./ExperienceProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { AmbientSound } from "@/components/motion/AmbientSound";
 
-export function Providers({ children, defaultTheme }: { children: React.ReactNode; defaultTheme: "dark" | "light" | "system" }) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ThemeProvider attribute="data-theme" defaultTheme={defaultTheme} enableSystem disableTransitionOnChange>
+    <ThemeProvider attribute="data-theme" defaultTheme="light" enableSystem disableTransitionOnChange>
       <ExperienceProvider>
         <SmoothScroll />
         <AmbientSound />

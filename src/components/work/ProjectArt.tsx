@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { imageUrl } from "@/sanity/image";
+import { projectImage } from "@/content/previews";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/content/types";
 
@@ -12,15 +12,15 @@ function hash(s: string) {
 const accentVar = { blue: "var(--accent)", cyan: "var(--glow-cyan)", violet: "var(--glow-violet)" } as const;
 
 /**
- * Project cover. Uses the CMS thumbnail when present. Otherwise renders a deterministic
+ * Project cover. Uses the CMS image or its stand-in (content/previews.ts). Otherwise renders a deterministic
  * abstract composition (clearly cover art, never a fake screenshot) derived from the slug.
  */
-export function ProjectArt({ project, className, priority, sizes = "(min-width: 1024px) 60vw, 100vw" }: { project: Project; className?: string; priority?: boolean; sizes?: string }) {
-  const src = imageUrl(project.thumbnail ?? project.heroImage, 1800);
-  if (src) {
+export function ProjectArt({ project, prefer, className, priority, sizes = "(min-width: 1024px) 60vw, 100vw" }: { project: Project; prefer?: "thumbnail" | "heroImage"; className?: string; priority?: boolean; sizes?: string }) {
+  const image = projectImage(project, prefer, 1800);
+  if (image) {
     return (
       <div className={cn("relative overflow-hidden bg-surface", className)}>
-        <Image src={src} alt={project.thumbnail?.alt ?? project.heroImage?.alt ?? ""} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />
       </div>
     );
   }

@@ -32,11 +32,11 @@ export default async function ResumePage() {
           {profile.socialLinks.length > 0 && <p className="mt-1 text-sm text-fg-3">{profile.socialLinks.map((s) => s.url).join("  /  ")}</p>}
         </header>
         <section>
-          <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-fg-3">Summary</h2>
+          <h2 className="text-sm font-medium text-fg-3">Summary</h2>
           <p className="mt-3 max-w-[70ch] text-fg">{profile.shortBio}</p>
         </section>
         <section>
-          <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-fg-3">Experience</h2>
+          <h2 className="text-sm font-medium text-fg-3">Experience</h2>
           <ul className="mt-4 grid gap-6">
             {experiences.map((e) => (
               <li key={e._id} className="break-inside-avoid">
@@ -59,7 +59,7 @@ export default async function ResumePage() {
           </ul>
         </section>
         <section>
-          <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-fg-3">Skills</h2>
+          <h2 className="text-sm font-medium text-fg-3">Skills</h2>
           <dl className="mt-4 grid gap-2 text-sm">
             {categories
               .map((c) => ({ c, list: skills.filter((s) => s.category === c.slug && s.verified) }))
@@ -73,7 +73,7 @@ export default async function ResumePage() {
           </dl>
         </section>
         <section>
-          <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-fg-3">Education</h2>
+          <h2 className="text-sm font-medium text-fg-3">Education</h2>
           <ul className="mt-4 grid gap-2">
             {education.map((e) => (
               <li key={e._id} className="text-fg">
@@ -86,7 +86,7 @@ export default async function ResumePage() {
         </section>
         {certifications.length > 0 && (
           <section>
-            <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-fg-3">Certifications</h2>
+            <h2 className="text-sm font-medium text-fg-3">Certifications</h2>
             <ul className="mt-4 grid gap-2">
               {certifications.map((c) => (
                 <li key={c._id} className="text-fg">

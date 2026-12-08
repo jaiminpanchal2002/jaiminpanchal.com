@@ -5,7 +5,7 @@ const seo = `seo{title, description, noIndex, canonical, ogImage}`;
 const image = `{..., asset->{_id, url, metadata{lqip, dimensions}}}`;
 
 export const siteSettingsQuery = defineQuery(`*[_id == "siteSettings"][0]{
-  siteName, tagline, description, url, defaultTheme, animationPreset, introEnabled,
+  siteName, tagline, description, url, animationPreset, introEnabled,
   "mainNav": *[_id == "navigation"][0].main[]{label, href, visible},
   "footerNav": *[_id == "navigation"][0].footer[]{label, href, visible}
 }`);

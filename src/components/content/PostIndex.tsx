@@ -96,7 +96,7 @@ export function PostIndex({ posts }: { posts: PostSummary[] }) {
                     <span>{p.readingMinutes} min read</span>
                     <VerificationBadge verified={p.verified} />
                   </span>
-                  <span className="mt-2 block font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent">{p.title}</span>
+                  <span className="mt-2 block font-display text-[length:var(--step-2)] leading-tight tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{p.title}</span>
                   <span className="mt-2 block max-w-[64ch] text-fg-2">{p.excerpt}</span>
                 </span>
               </Link>

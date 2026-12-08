@@ -33,10 +33,10 @@ export default async function CaseStudiesPage() {
                       <span>{templateLabel[s.template]}</span>
                       <VerificationBadge verified={s.verified} />
                     </div>
-                    <h2 className="mt-3 max-w-[26ch] font-display text-[length:var(--step-3)] leading-[1.08] tracking-[-0.01em] text-fg transition-colors group-hover:text-accent">{s.title}</h2>
+                    <h2 className="mt-3 max-w-[26ch] font-display text-[length:var(--step-3)] leading-[1.08] tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{s.title}</h2>
                     <p className="mt-3 max-w-[62ch] text-fg-2">{s.excerpt}</p>
                   </div>
-                  <ArrowUpRight className="size-7 text-fg-3 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent" aria-hidden />
+                  <ArrowUpRight className="size-7 text-fg-3 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent-ink" aria-hidden />
                 </Link>
               </Reveal>
             ))}

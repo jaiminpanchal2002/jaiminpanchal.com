@@ -40,7 +40,7 @@ const components: PortableTextComponents = {
       const Icon = calloutIcon[tone] ?? Info;
       return (
         <aside className={`not-prose my-8 flex gap-3 rounded-[var(--radius-lg)] border p-5 text-[0.95rem] ${tone === "warning" ? "border-danger/40 bg-danger/5" : "border-line-strong bg-surface/60"}`}>
-          <Icon className={`mt-0.5 size-5 shrink-0 ${tone === "warning" ? "text-danger" : "text-accent"}`} aria-hidden />
+          <Icon className={`mt-0.5 size-5 shrink-0 ${tone === "warning" ? "text-danger" : "text-accent-ink"}`} aria-hidden />
           <p className="text-fg">{value.text}</p>
         </aside>
       );

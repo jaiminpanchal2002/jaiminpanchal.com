@@ -10,8 +10,9 @@ import { Reveal, SplitHeading } from "@/components/motion/Reveal";
 import { VerificationBadge } from "@/components/ui/VerificationBadge";
 import { buttonClass } from "@/components/ui/styles";
 import { getProject, getProjects, isPreviewing } from "@/content/api";
+import { projectImage } from "@/content/previews";
 import { imageUrl } from "@/sanity/image";
-import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLd, pageMetadata, projectJsonLd } from "@/lib/seo";
 import { formatMonth } from "@/lib/utils";
 
 // Cache Components requires at least one param; "__none" renders a 404 when nothing is published.
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const p = await getProject(slug);
   if (!p) return { title: "Project not found", robots: { index: false } };
   return {
-    ...pageMetadata({ title: p.title, description: p.summary, path: `/work/${p.slug}`, seo: p.seo }),
+    ...pageMetadata({ title: `${p.title}, ${p.category}`, description: p.summary, path: `/work/${p.slug}`, seo: p.seo }),
     ...(p.verified ? {} : { robots: { index: false, follow: false } }),
   };
 }
@@ -40,7 +41,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 }
 
 const bullets = (items: string[]) => (
-  <ul className="grid gap-2 list-disc pl-5 marker:text-accent">
+  <ul className="grid gap-2 list-disc pl-5 marker:text-accent-ink">
     {items.map((i) => (
       <li key={i}>{i}</li>
     ))}
@@ -53,6 +54,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/work/[slug]">["pa
   if (!project) notFound();
   const p = project;
 
+  const image = projectImage(p, "heroImage");
   const idx = all.findIndex((x) => x.slug === p.slug);
   const next = all.length > 1 ? all[(idx + 1) % all.length] : null;
   const related = all.filter((x) => x.slug !== p.slug && (x.category === p.category || x.technologies.some((t) => p.technologies.includes(t)))).slice(0, 2);
@@ -60,6 +62,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/work/[slug]">["pa
 
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(projectJsonLd(p))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Work", path: "/work" }, { name: p.title, path: `/work/${p.slug}` }]))} />
 
       {/* 1. Cinematic hero */}
@@ -92,9 +95,18 @@ async function ProjectDetail({ params }: { params: PageProps<"/work/[slug]">["pa
         </div>
         <Reveal variant="wipe" className="container-site mt-14">
           <div className="aspect-[21/10] overflow-hidden rounded-[var(--radius-xl)] border border-line">
-            <ProjectArt project={{ ...p, thumbnail: p.heroImage ?? p.thumbnail }} className="h-full w-full" priority sizes="100vw" />
+            <ProjectArt project={p} prefer="heroImage" className="h-full w-full" priority sizes="100vw" />
           </div>
         </Reveal>
+        {image?.credit && (
+          <p className="container-site mt-3 text-sm text-fg-3">
+            Illustrative photo, not a product screenshot. By{" "}
+            <a href={image.credit.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-fg">
+              {image.credit.by}
+            </a>{" "}
+            on Unsplash.
+          </p>
+        )}
       </header>
 
       <div className="container-site py-16">
@@ -208,8 +220,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/work/[slug]">["pa
             <ul className="mt-6 grid gap-4 sm:grid-cols-2">
               {related.map((r) => (
                 <li key={r._id}>
-                  <Link href={`/work/${r.slug}`} className="block rounded-[var(--radius-lg)] border border-line p-5 hover:border-line-strong">
-                    <span className="text-fg">{r.title}</span>
+                  <Link href={`/work/${r.slug}`} className="group block">
+                    <ProjectArt project={r} sizes="(min-width: 640px) 50vw, 100vw" className="mb-4 aspect-[3/2] rounded-[var(--radius-lg)] border-[1.5px] border-line-strong" />
+                    <span className="text-xl font-extrabold text-fg underline-offset-4 group-hover:underline">{r.title}</span>
                     <span className="mt-1 block text-sm text-fg-2">{r.summary}</span>
                   </Link>
                 </li>
@@ -224,9 +237,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/work/[slug]">["pa
           <div className="container-site flex items-center justify-between gap-6 py-16 md:py-24">
             <span>
               <span className="text-sm text-fg-3">Next project</span>
-              <span className="display mt-2 block text-[length:var(--step-5)] text-fg transition-colors group-hover:text-accent">{next.title}</span>
+              <span className="display mt-2 block text-[length:var(--step-5)] text-fg transition-colors group-hover:text-accent-ink">{next.title}</span>
             </span>
-            <ArrowRight className="size-10 shrink-0 text-fg-3 transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-2 group-hover:text-accent" aria-hidden />
+            <ArrowRight className="size-10 shrink-0 text-fg-3 transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-2 group-hover:text-accent-ink" aria-hidden />
           </div>
         </Link>
       )}

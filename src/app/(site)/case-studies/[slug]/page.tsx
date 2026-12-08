@@ -79,7 +79,7 @@ async function CaseStudyBody({ params }: { params: PageProps<"/case-studies/[slu
           {c.sections.map((s, i) => (
             <div key={s._key}>
               <Reveal as="section" aria-labelledby={slugify(s.heading)} className="border-t border-line pt-10 pb-6">
-                <p className="font-display tabular-nums text-xs uppercase tracking-[0.18em] text-fg-3">{s.kind}</p>
+                <p className="font-display tabular-nums text-xs text-fg-3">{s.kind}</p>
                 <h2 id={slugify(s.heading)} className="mt-3 display text-[length:var(--step-3)] text-fg">{s.heading}</h2>
                 <RichText value={s.body} className="prose-jp mt-6" />
               </Reveal>

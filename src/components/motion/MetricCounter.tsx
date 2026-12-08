@@ -9,7 +9,10 @@ const fmt = new Intl.NumberFormat("en-IN");
  * Counts up once when scrolled into view. Writes textContent directly (no React state per frame).
  * Server HTML contains the final value, so the number is correct without JS.
  */
-export function MetricCounter({ value, prefix = "", suffix = "", duration = 1600 }: { value: number; prefix?: string; suffix?: string; duration?: number }) {
+export function MetricCounter({ value, duration = 1600, ...affix }: { value: number; prefix?: string | null; suffix?: string | null; duration?: number }) {
+  // Empty CMS fields arrive as null, which default parameters do not catch.
+  const prefix = affix.prefix ?? "";
+  const suffix = affix.suffix ?? "";
   const ref = useRef<HTMLSpanElement>(null);
   const { reduceMotion } = useExperience();
 

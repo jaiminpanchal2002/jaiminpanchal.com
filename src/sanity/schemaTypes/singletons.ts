@@ -22,7 +22,8 @@ export const siteSettings = defineType({
     defineField({ name: "url", title: "Production URL", type: "url" }),
     defineField({ name: "favicon", type: "image" }),
     defineField({ name: "ogImage", title: "Default social preview image", type: "image" }),
-    defineField({ name: "defaultTheme", type: "string", options: { list: ["dark", "light", "system"], layout: "radio" }, initialValue: "dark" }),
+    // No longer used (the site opens light; visitors switch it in the settings panel). Hidden, not removed, so existing documents stay valid.
+    defineField({ name: "defaultTheme", type: "string", hidden: true, options: { list: ["dark", "light", "system"], layout: "radio" }, initialValue: "dark" }),
     defineField({ name: "animationPreset", type: "string", description: "Tested presets only.", options: { list: [{ title: "Cinematic", value: "cinematic" }, { title: "Calm", value: "calm" }], layout: "radio" }, initialValue: "cinematic" }),
     defineField({ name: "introEnabled", title: "Play intro sequence on first visit", type: "boolean", initialValue: true }),
   ],

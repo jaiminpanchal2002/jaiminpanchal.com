@@ -12,12 +12,12 @@ import { cn } from "@/lib/utils";
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "error"; message: string };
 
 const fieldClass =
-  "w-full rounded-[var(--radius-md)] border border-line-strong bg-bg/60 px-4 py-3 text-fg placeholder:text-fg-3 transition-colors focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-1 aria-[invalid=true]:border-danger";
+  "w-full rounded-[14px] border-[1.5px] border-line-strong bg-bg-raised px-4 py-3.5 text-fg placeholder:text-fg-3 transition-[transform,box-shadow] duration-200 ease-[var(--ease-out)] focus:-translate-x-[3px] focus:-translate-y-[3px] focus:shadow-[5px_5px_0_var(--text)] aria-[invalid=true]:border-danger";
 
 function Field({ id, label, error, optional, children }: { id: string; label: string; error?: string; optional?: boolean; children: React.ReactNode }) {
   return (
     <div className="grid gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-fg">
+      <label htmlFor={id} className="font-bold text-fg">
         {label} {optional && <span className="font-normal text-fg-3">(optional)</span>}
       </label>
       {children}

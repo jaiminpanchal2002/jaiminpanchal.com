@@ -32,27 +32,19 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   ];
 
   return (
-    <Providers defaultTheme={settings.defaultTheme}>
-      <div className="grain min-h-[100dvh]">
-        <div aria-hidden className="column-rules no-print">
-          <div>
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
+    <Providers>
+      <div className="min-h-[100dvh]">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-intro)] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:text-accent-contrast"
         >
           Skip to content
         </a>
-        <Header nav={settings.mainNav} allLinks={allLinks} socials={profile.socialLinks} email={profile.email} />
-        <main id="main" tabIndex={-1} className="relative z-[1] outline-none">
+        <Header links={allLinks} socials={profile.socialLinks} email={profile.email} />
+        <main id="main" tabIndex={-1} className="relative outline-none">
           {children}
         </main>
-        <Footer main={settings.mainNav} secondary={settings.footerNav} profile={profile} />
+        <Footer links={allLinks} profile={profile} />
       </div>
       <Suspense fallback={null}>
         <DraftModeTools />

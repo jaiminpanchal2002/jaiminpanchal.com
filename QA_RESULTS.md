@@ -44,6 +44,9 @@ Reviewed screenshots of hero (dark + light), intro, story, journey, selected wor
 ## Redesign pass (Glass on Void)
 Re-ran everything after the visual redesign: typecheck and lint clean, production build passes, 34/34 unit tests, 67/67 E2E tests (desktop + mobile, including axe checks). Reviewed screenshots of hero (dark, light, mobile), story, selected work, capabilities and contact. Fixed during the pass: glass too opaque, then too milky (lighting and refraction backdrop retuned), monogram overlapping the statement, top line wrapping on phones, phones rendering live 3D on the low tier, hero 3D rendering behind the intro cover. E2E now runs with 3D quality Off (a new user setting); one dedicated test checks the live WebGL canvas.
 
+## Redesign pass (Open desk, 2026-12-08)
+Typecheck and lint clean, 37/37 unit tests, 78/78 E2E tests (desktop + mobile, including axe). Reviewed screenshots of every home section (desktop, mobile), inner pages in light and dark, menu, social card, desk drag and drop. Fixed during the pass: metrics printed "null" when a CMS prefix or suffix was empty.
+
 ## Not yet done (needs real infrastructure or devices)
 - Lighthouse / Core Web Vitals on real mobile hardware and production hosting
 - Sanity Studio editing, publish/unpublish, draft preview and webhook against a real Sanity project (no project id available here)

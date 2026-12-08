@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import { Wordmark } from "./Wordmark";
-import type { NavItem, Profile } from "@/content/types";
 import { cacheLife } from "next/cache";
+import type { NavItem, Profile } from "@/content/types";
 
 async function CopyrightYear() {
   "use cache";
@@ -10,48 +8,55 @@ async function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function Footer({ main, secondary, profile }: { main: NavItem[]; secondary: NavItem[]; profile: Profile }) {
+export function Footer({ links, profile }: { links: NavItem[]; profile: Profile }) {
+  const link = "underline-offset-4 hover:text-ochre hover:underline";
   return (
-    <footer className="no-print relative border-t border-line">
-      <div className="container-site grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="no-print relative z-[1] overflow-hidden bg-ink text-paper">
+      <div className="container-site grid gap-12 pt-16 pb-10 md:grid-cols-[1.2fr_1.6fr]">
         <div className="grid content-start gap-4">
-          <Wordmark withName />
-          <p className="max-w-sm text-sm text-fg-2">{profile.headline}</p>
-          <p className="text-sm text-fg-3">{profile.location}</p>
+          <p className="font-display text-[length:var(--step-2)] font-extrabold leading-tight tracking-[-0.03em]">{profile.headline}</p>
+          <p className="text-paper/70">
+            {profile.title}, {profile.location}
+          </p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold">
+            {profile.email && (
+              <li>
+                <a href={`mailto:${profile.email}`} className="underline underline-offset-4 hover:text-ochre">
+                  Email
+                </a>
+              </li>
+            )}
+            {profile.socialLinks.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer me" className="underline underline-offset-4 hover:text-ochre">
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <nav aria-label="Footer">
-          <ul className="grid gap-2.5 text-sm">
-            {[...main, { label: "Contact", href: "/contact", visible: true }].map((n) => (
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-2.5 sm:grid-cols-3">
+            {links.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="text-fg-2 hover:text-fg">
+                <Link href={n.href} className={link}>
                   {n.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="grid content-start gap-2.5 text-sm">
-          {secondary.map((n) => (
-            <Link key={n.href} href={n.href} className="text-fg-2 hover:text-fg">
-              {n.label}
-            </Link>
-          ))}
-          {profile.socialLinks.map((s) => (
-            <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-fg-2 hover:text-fg">
-              {s.label} <ArrowUpRight className="size-3.5" aria-hidden />
-            </a>
-          ))}
-        </div>
       </div>
-      <div className="container-site flex flex-col gap-2 border-t border-line py-6 text-xs text-fg-3 sm:flex-row sm:justify-between">
+      <div className="container-site flex flex-wrap gap-x-6 gap-y-2 pb-8 pr-20 text-sm text-paper/70">
         <p>
           © <CopyrightYear /> {profile.name}
         </p>
-        <p>
-          <Link href="/feed.xml" className="hover:text-fg">RSS</Link>
-          <span aria-hidden className="mx-2">/</span>
-          <Link href="/sitemap.xml" className="hover:text-fg">Sitemap</Link>
-        </p>
+        <Link href="/feed.xml" className={link}>
+          RSS
+        </Link>
+        <Link href="/sitemap.xml" className={link}>
+          Sitemap
+        </Link>
       </div>
     </footer>
   );

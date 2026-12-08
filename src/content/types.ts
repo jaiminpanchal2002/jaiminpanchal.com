@@ -243,7 +243,6 @@ export type SiteSettings = {
   url: string;
   mainNav: NavItem[];
   footerNav: NavItem[];
-  defaultTheme: "dark" | "light" | "system";
   animationPreset: "cinematic" | "calm";
   introEnabled: boolean;
 };

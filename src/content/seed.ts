@@ -48,7 +48,6 @@ export const siteSettings: SiteSettings = {
     { label: "Resume", href: "/resume", visible: true },
     { label: "Enter the universe", href: "/universe", visible: true },
   ],
-  defaultTheme: "dark",
   animationPreset: "cinematic",
   introEnabled: true,
 };

@@ -1,37 +1,31 @@
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Clock } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { SplitHeading, Reveal } from "@/components/motion/Reveal";
+import { Ghost, TwoTone } from "@/components/ui/TwoTone";
 import type { HomePage, Profile } from "@/content/types";
 
-/**
- * The closing scene. A slow horizon glow rises as the section enters; the form itself
- * sits on a solid surface so no effect ever obstructs it.
- */
+/** Contact, on blush in both themes (data-theme pins the light tokens for the form). */
 export function ContactFinale({ home, profile, headingLevel = "h2" }: { home: HomePage; profile: Profile; headingLevel?: "h1" | "h2" }) {
   return (
-    <section aria-labelledby="contact-title" className="relative isolate overflow-hidden section-y">
-      <Reveal variant="fade" aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-[80%]">
-        <div className="absolute inset-x-[-20%] bottom-[-55%] aspect-[2/1] rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--ice)_14%,transparent),transparent_65%)]" />
-        <div className="absolute inset-x-0 bottom-[22%] h-px bg-gradient-to-r from-transparent via-ice/50 to-transparent" />
-      </Reveal>
+    <section data-theme="light" aria-labelledby="contact-title" className="relative isolate overflow-hidden bg-blush text-ink section-y">
+      <Ghost className="-z-10" />
       <div className="container-site grid gap-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div className="grid content-start gap-8">
-          <SplitHeading as={headingLevel} id="contact-title" text={home.contactHeadline} className="display max-w-[18ch] text-[length:var(--step-4)]" />
+          <TwoTone as={headingLevel} id="contact-title" text={home.contactHeadline} className="text-[length:var(--step-5)]" />
           <div className="grid gap-3 text-fg-2">
             <p className="flex items-center gap-3">
-              <MapPin className="size-4 text-fg-3" aria-hidden /> {profile.location}
+              <MapPin className="size-4 text-fg-2" aria-hidden /> {profile.location}
             </p>
             <p className="flex items-center gap-3">
-              <Clock className="size-4 text-fg-3" aria-hidden /> India Standard Time (UTC+05:30)
+              <Clock className="size-4 text-fg-2" aria-hidden /> India Standard Time (UTC+05:30)
             </p>
           </div>
           {home.collaborationInterests.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-fg">Open to</h3>
+              <h3 className="text-lg font-bold text-fg">Open to</h3>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {home.collaborationInterests.map((i) => (
-                  <li key={i} className="rounded-full border border-line-strong px-3.5 py-1.5 text-sm text-fg-2">
+                  <li key={i} className="rounded-full border border-line-strong px-3.5 py-1.5 font-medium">
                     {i}
                   </li>
                 ))}
@@ -54,7 +48,7 @@ export function ContactFinale({ home, profile, headingLevel = "h2" }: { home: Ho
             </Link>
           </div>
         </div>
-        <div className="rounded-[var(--radius-xl)] border border-line bg-bg-raised p-6 shadow-[0_40px_120px_-40px_hsl(var(--shadow-tint)/0.8)] md:p-10">
+        <div>
           <ContactForm fallbackEmail={profile.email} />
         </div>
       </div>

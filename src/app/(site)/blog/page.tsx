@@ -35,13 +35,13 @@ export default async function BlogPage() {
             <Link href={`/blog/${featured.slug}`} className="group relative grid gap-6 overflow-hidden rounded-[var(--radius-xl)] border border-line bg-bg-raised p-8 md:p-14">
               <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent)_22%,transparent),transparent)]" />
               <div className="flex flex-wrap items-center gap-3 text-sm text-fg-3">
-                <span className="text-accent">Featured</span>
+                <span className="text-accent-ink">Featured</span>
                 <span>{featured.category}</span>
                 <span>{featured.readingMinutes} min read</span>
                 <time dateTime={featured.publishedAt}>{formatDate(featured.publishedAt)}</time>
                 <VerificationBadge verified={featured.verified} />
               </div>
-              <h2 className="relative max-w-[22ch] font-display text-[length:var(--step-4)] leading-[1.05] tracking-[-0.01em] text-fg transition-colors group-hover:text-accent">{featured.title}</h2>
+              <h2 className="relative max-w-[22ch] font-display text-[length:var(--step-4)] leading-[1.05] tracking-[-0.01em] text-fg transition-colors group-hover:text-accent-ink">{featured.title}</h2>
               <p className="relative max-w-[60ch] text-[length:var(--step-1)] leading-snug text-fg-2">{featured.excerpt}</p>
               <span className="inline-flex items-center gap-1 text-fg">
                 Read article <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />

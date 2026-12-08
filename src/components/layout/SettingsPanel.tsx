@@ -59,21 +59,21 @@ export function SettingsPanel() {
 
   return (
     <Popover.Root>
-      <Popover.Trigger className="pressable inline-flex size-10 items-center justify-center rounded-full border border-line-strong text-fg hover:bg-surface/60" aria-label="Display, motion and sound settings">
-        <SlidersHorizontal className="size-4" strokeWidth={1.75} aria-hidden />
+      <Popover.Trigger className="pressable inline-flex size-11 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-ink hover:bg-ochre" aria-label="Display, motion and sound settings">
+        <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           align="end"
           sideOffset={10}
-          className="z-[var(--z-menu)] w-[min(20rem,calc(100vw-2rem))] origin-[var(--radix-popover-content-transform-origin)] rounded-[var(--radius-lg)] border border-line bg-bg-raised/95 p-5 shadow-[0_24px_60px_-20px_hsl(var(--shadow-tint)/0.6)] backdrop-blur-xl data-[state=open]:animate-[pop_180ms_var(--ease-out)]"
+          className="z-[var(--z-menu)] w-[min(20rem,calc(100vw-2rem))] origin-[var(--radix-popover-content-transform-origin)] rounded-[var(--radius-lg)] border-[1.5px] border-line-strong bg-bg-raised p-5 shadow-[0_24px_60px_-20px_hsl(var(--shadow-tint)/0.6)] data-[state=open]:animate-[pop_180ms_var(--ease-out)]"
         >
-          <p className="mb-4 font-display text-base text-fg">Experience settings</p>
+          <p className="mb-4 font-display text-lg font-extrabold text-fg">Experience settings</p>
           {mounted && (
             <div className="grid gap-5">
               <Segmented
                 label="Theme"
-                value={(theme as "dark" | "light" | "system") ?? "dark"}
+                value={(theme as "dark" | "light" | "system") ?? "light"}
                 onChange={setTheme}
                 options={[
                   { value: "dark", label: "Dark" },
@@ -92,7 +92,7 @@ export function SettingsPanel() {
                 ]}
               />
               <Segmented
-                label="3D quality"
+                label="3D quality (Universe page)"
                 value={exp.quality}
                 onChange={(v) => exp.set("quality", v)}
                 options={[

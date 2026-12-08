@@ -1,56 +1,69 @@
 @import "tailwindcss";
+@import "./home.css";
 
 /* ─────────────────────────────────────────────────────────────
-   JAIMIN / BEYOND CODE design tokens: "Glass on Void"
-   Monochrome. Chalk on Void, with Ice reserved for rim light (3D) and focus.
-   Semantic tokens only. Components never reference raw hex values.
+   Design tokens: "Open desk"
+   Palette is taken from the owner's photo: ochre stone, aubergine shirt, washed denim,
+   on warm paper. Semantic tokens switch with the theme; the named brand colours below do
+   not, because the coloured home sections look the same in both themes.
    ───────────────────────────────────────────────────────────── */
 
-:root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0a0b0d;            /* Void */
-  --bg-raised: #131519;     /* Graphite */
-  --surface: #17191e;
-  --surface-hover: #1d2026;
-  --border: rgb(236 237 239 / 0.07);   /* Line: column rules + hairlines */
-  --border-strong: rgb(236 237 239 / 0.16);
-  --text: #ecedef;          /* Chalk */
-  --text-secondary: #b3b8c0;
-  --text-muted: #8c929b;    /* Ash: 6:1 on Void */
-  --accent: #ecedef;        /* Primary actions are Chalk on Void, like the type */
-  --accent-strong: #ffffff;
-  --accent-contrast: #0a0b0d;
-  --ice: #a8c8ff;           /* Rim light + focus only */
-  --glow-cyan: #a8c8ff;
-  --glow-violet: #6d7686;
-  --danger: #ff8a8f;
-  --success: #7fdcb4;
-  --grain-opacity: 0.05;
-  --shadow-tint: 220 20% 1%;
+:root {
+  --ink: #17120f;
+  --paper: #fbf7ee;
+  --ochre: #f6b42c;
+  --plum: #3b1d2a;
+  --denim: #cfdfec;
+  --blush: #f0dcd6;
+  --sand: #f3e4bf;
+  --blueprint: #234766;
 }
 
+:root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #eeeff1;
-  --bg-raised: #e4e6e9;
-  --surface: #f7f8f9;
-  --surface-hover: #ffffff;
-  --border: rgb(12 13 16 / 0.08);
-  --border-strong: rgb(12 13 16 / 0.18);
-  --text: #0c0d10;
-  --text-secondary: #363a42;
-  --text-muted: #5b616b;
-  --accent: #0c0d10;
-  --accent-strong: #000000;
-  --accent-contrast: #eeeff1;
-  --ice: #2c62c9;
-  --glow-cyan: #2c62c9;
-  --glow-violet: #8c929b;
-  --danger: #b4232f;
-  --success: #0f7a52;
-  --grain-opacity: 0.03;
-  --shadow-tint: 220 10% 40%;
+  --bg: var(--paper);
+  --bg-raised: #ffffff;
+  --surface: #f5eddc;
+  --surface-hover: #efe4cd;
+  --border: rgb(23 18 15 / 0.16);
+  --border-strong: #17120f;
+  --text: #17120f;
+  --text-secondary: #453b35;
+  --text-muted: #665a52;
+  --accent: var(--ochre);
+  --accent-strong: #ffc64d;
+  --accent-contrast: #17120f;
+  --accent-ink: #7a2e4c;    /* accent as text: ochre is too light to read on paper */
+  --ice: #7a2e4c;           /* focus ring */
+  --glow-cyan: #7a2e4c;
+  --glow-violet: #8c7b70;
+  --danger: #a81e2c;
+  --success: #0f6b48;
+  --shadow-tint: 24 20% 8%;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15110f;
+  --bg-raised: #1f1916;
+  --surface: #29211d;
+  --surface-hover: #332a25;
+  --border: rgb(251 247 238 / 0.16);
+  --border-strong: rgb(251 247 238 / 0.6);
+  --text: #fbf7ee;
+  --text-secondary: #d3c9bd;
+  --text-muted: #a99e93;
+  --accent: var(--ochre);
+  --accent-strong: #ffc64d;
+  --accent-contrast: #17120f;
+  --accent-ink: #f6b42c;
+  --ice: #f6b42c;
+  --glow-cyan: #f6b42c;
+  --glow-violet: #a99e93;
+  --danger: #ff9a9e;
+  --success: #7fdcb4;
+  --shadow-tint: 24 20% 1%;
 }
 
 @theme inline {
@@ -63,7 +76,16 @@
   --color-fg: var(--text);
   --color-fg-2: var(--text-secondary);
   --color-fg-3: var(--text-muted);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-ochre: var(--ochre);
+  --color-plum: var(--plum);
+  --color-denim: var(--denim);
+  --color-blush: var(--blush);
+  --color-sand: var(--sand);
+  --color-blueprint: var(--blueprint);
   --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-strong: var(--accent-strong);
   --color-accent-contrast: var(--accent-contrast);
   --color-ice: var(--ice);
@@ -72,8 +94,10 @@
   --color-danger: var(--danger);
   --color-success: var(--success);
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-archivo-expanded), var(--font-archivo), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-hand: var(--font-caveat), "Segoe Script", cursive;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Radius scale: inputs 10, panels 20, interactive = pill */
@@ -100,9 +124,11 @@
   --step-5: clamp(2.49rem, 1.7rem + 3.5vw, 5.25rem);
   --step-6: clamp(2.99rem, 1.75rem + 5.5vw, 7.5rem);
 
+  --step-big: clamp(2.7rem, 1.4rem + 5.4vw, 6.4rem);
+
   /* Spacing scale */
   --space-section: clamp(5rem, 3.5rem + 7vw, 10rem);
-  --gutter: clamp(1rem, 0.6rem + 1.8vw, 2.5rem);
+  --gutter: clamp(1.1rem, 0.4rem + 3vw, 3.75rem);
 
   /* Durations */
   --dur-press: 140ms;
@@ -115,7 +141,6 @@
   --z-header: 40;
   --z-menu: 50;
   --z-intro: 60;
-  --z-grain: 70;
 }
 
 html {
@@ -169,10 +194,10 @@ html.lenis body {
 
 @utility display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
-  line-height: 0.95;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
   font-weight: 800;
-  text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
 @utility section-y {
@@ -181,50 +206,6 @@ html.lenis body {
 
 @utility hairline {
   border-color: var(--border);
-}
-
-/* Grain: fixed, pointer-events-none, never on scrolling containers */
-.grain::after {
-  content: "";
-  position: fixed;
-  inset: -50%;
-  z-index: var(--z-grain);
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.9'/></svg>");
-}
-
-/* Column rules: faint vertical lines aligned to the content grid (2 cols mobile, 4 desktop).
-   They organise the layout: hero words and section columns align to them. */
-.column-rules {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.column-rules > div {
-  height: 100%;
-  width: calc(100% - 2 * var(--gutter));
-  max-width: calc(1400px - 2 * var(--gutter));
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border-left: 1px solid var(--border);
-  border-right: 1px solid var(--border);
-}
-.column-rules > div > span + span {
-  border-left: 1px solid var(--border);
-}
-.column-rules > div > span:nth-child(n + 3) {
-  display: none;
-}
-@media (min-width: 768px) {
-  .column-rules > div {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .column-rules > div > span:nth-child(n + 3) {
-    display: block;
-  }
 }
 
 /* Technical grid overlay, used behind specific compositions only */
@@ -312,32 +293,12 @@ html[data-intro] body::before {
   position: fixed;
   inset: 0;
   z-index: var(--z-intro);
-  background: var(--bg);
+  background: var(--ink);
 }
 html[data-intro] body {
   overflow: hidden;
 }
-.intro-mark {
-  animation: intro-mark 2600ms var(--ease-out) both;
-}
-@keyframes intro-mark {
-  0%,
-  38% {
-    opacity: 0;
-    filter: blur(12px);
-    letter-spacing: 0.1em;
-  }
-  70%,
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    letter-spacing: -0.03em;
-  }
-}
 
-.lattice-ring {
-  animation: spin linear infinite;
-}
 @keyframes spin {
   to {
     rotate: 360deg;
@@ -485,9 +446,6 @@ html[data-motion="reduced"] *::after {
   }
   body {
     background: #fff;
-    color: #101a2d;
-  }
-  .grain::after {
-    display: none;
+    color: #17120f;
   }
 }

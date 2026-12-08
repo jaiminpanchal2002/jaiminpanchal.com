@@ -53,7 +53,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/services/[slug]">
           <p className="mt-5 max-w-[62ch] text-fg-2">{s.description}</p>
           {s.technologies.length > 0 && (
             <>
-              <h3 className="mt-10 font-display text-sm font-semibold uppercase tracking-[0.04em] text-fg">Technologies</h3>
+              <h3 className="mt-10 font-display text-sm font-semibold text-fg">Technologies</h3>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {s.technologies.map((t) => (
                   <li key={t} className="rounded-full border border-line-strong px-3 py-1 text-sm text-fg-2">
@@ -103,7 +103,7 @@ async function ServiceDetail({ params }: { params: PageProps<"/services/[slug]">
           </Link>
         </div>
         <nav aria-label="Other services" className="mt-14">
-          <h2 className="font-display text-sm font-semibold uppercase tracking-[0.04em] text-fg-3">Other services</h2>
+          <h2 className="font-display text-sm font-semibold text-fg-3">Other services</h2>
           <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
             {others.map((o) => (
               <li key={o._id}>

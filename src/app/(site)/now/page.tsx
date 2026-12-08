@@ -21,7 +21,7 @@ export default async function NowPage() {
           <dl className="grid">
             {now.items.map((i, idx) => (
               <Reveal key={i.label} delay={idx * 80} className="grid gap-2 border-t border-line py-8 md:grid-cols-[12rem_1fr] md:gap-10">
-                <dt className="font-display text-[length:var(--step-1)] text-accent">{i.label}</dt>
+                <dt className="font-display text-[length:var(--step-1)] text-accent-ink">{i.label}</dt>
                 <dd className="text-[length:var(--step-1)] leading-snug text-fg">{i.body}</dd>
               </Reveal>
             ))}

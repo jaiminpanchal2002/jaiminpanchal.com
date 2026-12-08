@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { Post, Profile, Seo, Service } from "@/content/types";
+import type { Post, Profile, Project, Seo, Service } from "@/content/types";
+import { projectImage } from "@/content/previews";
 import { imageUrl } from "@/sanity/image";
 import { absoluteUrl } from "./utils";
 import { DEFAULT_DESCRIPTION, KNOWS_ABOUT, PERSON } from "./site";
@@ -64,7 +65,7 @@ export function personNode(p: Profile) {
     jobTitle: p.title,
     description: p.shortBio,
     url: absoluteUrl("/"),
-    image: portraitImage(p),
+    image: [portraitImage(p), absoluteUrl("/images/jaimin-street.webp")],
     ...(p.email ? { email: `mailto:${p.email}` } : {}),
     address: { "@type": "PostalAddress", addressLocality: PERSON.city, addressRegion: PERSON.region, addressCountry: PERSON.country },
     homeLocation: { "@type": "Place", name: `${PERSON.city}, ${PERSON.region}, India` },
@@ -160,6 +161,46 @@ export function servicesJsonLd(services: Service[]) {
 
 export function serviceJsonLd(s: Service) {
   return { "@context": "https://schema.org", ...serviceNode(s) };
+}
+
+/** Absolute URL of a real picture of the project. Stock stand-ins are never claimed as the product. */
+export function projectPicture(p: Project) {
+  const image = projectImage(p, "heroImage");
+  if (!image || image.credit) return undefined;
+  return image.src.startsWith("http") ? image.src : absoluteUrl(image.src);
+}
+
+export function projectJsonLd(p: Project) {
+  const url = absoluteUrl(`/work/${p.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": p.repoUrl ? "SoftwareSourceCode" : "CreativeWork",
+    "@id": `${url}#project`,
+    name: p.title,
+    description: p.summary,
+    url,
+    creator: { "@type": "Person", "@id": PERSON_ID(), name: PERSON.name, url: absoluteUrl("/") },
+    isPartOf: { "@id": WEBSITE_ID() },
+    genre: p.category,
+    keywords: p.technologies.join(", "),
+    image: projectPicture(p),
+    ...(p.repoUrl ? { codeRepository: p.repoUrl } : {}),
+  };
+}
+
+/** /work: the projects as an ordered list. Unverified (preview-only) records are left out. */
+export function workListJsonLd(projects: Project[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `Projects by ${PERSON.name}`,
+    url: absoluteUrl("/work"),
+    isPartOf: { "@id": WEBSITE_ID() },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: projects.filter((p) => p.verified).map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: absoluteUrl(`/work/${p.slug}`) })),
+    },
+  };
 }
 
 export function articleJsonLd(post: Post, author: string) {

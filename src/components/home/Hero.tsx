@@ -1,69 +1,49 @@
-"use client";
-
-import Image from "next/image";
-import { useRef } from "react";
-import { Download } from "lucide-react";
-import { HeroVisual } from "@/components/three/HeroVisual";
-import { MagneticButton } from "@/components/motion/MagneticButton";
+import Link from "next/link";
+import { HeroPortrait } from "./HeroPortrait";
+import { SystemSketch } from "./SystemSketch";
+import { Ghost } from "@/components/ui/TwoTone";
 import type { HomePage, Profile } from "@/content/types";
 
-/**
- * Hero: the name as architecture. A full-bleed expanded wordmark sits on the column grid;
- * the glass J/ monogram floats in front of it. All words are real, server-rendered text.
- */
-export function Hero({ home, profile, portraitUrl }: { home: HomePage; profile: Profile; portraitUrl?: string | null }) {
-  const ref = useRef<HTMLElement>(null);
-  const resumeHref = profile.resumeUrl ?? "/resume";
-  const first = profile.name.split(" ")[0];
+/** Always dark, in both themes. The introduction is the h1; the portrait stands beside it (between text blocks on small screens). */
+export function Hero({ home, profile }: { home: HomePage; profile: Profile }) {
+  const [role, second] = profile.title.split(/\s*\/\s*/);
+  const city = profile.location.split(",")[0];
+  const line = (i: number) => ({ className: "rise block", style: { "--i": i } as React.CSSProperties });
 
   return (
-    <section ref={ref} aria-labelledby="hero-title" className="relative isolate flex min-h-[100dvh] flex-col overflow-hidden pt-16">
-      <h1 id="hero-title" className="sr-only">
-        {profile.name}, {profile.title}. {home.heroHeadline.join(" ")}
+    <section aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink text-paper">
+      <Ghost className="-bottom-[0.16em] top-auto -z-10 [--ghost-ink:var(--paper)]" />
+      <SystemSketch />
+
+      <h1 id="hero-title" className="relative px-[var(--gutter)] pt-[clamp(6rem,21svh,13rem)] text-[clamp(1.9rem,3.6vw,4rem)] font-medium leading-[1.1] tracking-[-0.045em] text-paper/70 max-lg:pt-24">
+        <span {...line(0)}>hi, i&apos;m </span>
+        <b {...line(1)} className="rise block font-extrabold text-paper">
+          {profile.name}{" "}
+        </b>
+        <span {...line(2)} className="rise block lowercase">
+          {role}{" "}
+        </span>
+        {second && (
+          <span {...line(3)} className="rise block lowercase">
+            &amp; {second}
+          </span>
+        )}
       </h1>
 
-      <div className="container-site relative flex flex-1 flex-col justify-center pb-10 pt-[clamp(3rem,10vh,7rem)]">
-        {/* Line 1: two short words pinned to the outer column rules */}
-        <div aria-hidden className="display flex items-end justify-between text-[clamp(1.2rem,5.3vw,4.25rem)] leading-none">
-          <span className="rise" style={{ "--i": 0 } as React.CSSProperties}>
-            Hello, I&apos;m
-          </span>
-          <span className="rise text-right" style={{ "--i": 1 } as React.CSSProperties}>
-            Beyond code
-          </span>
-        </div>
+      <HeroPortrait name={profile.name} />
 
-        {/* Line 2: the name, as wide as the grid */}
-        <p aria-hidden className="display rise -mx-[0.04em] mt-[0.12em] text-center text-[clamp(4.4rem,19.6vw,19.5rem)] leading-[0.82] tracking-[-0.01em]" style={{ "--i": 2 } as React.CSSProperties}>
-          {first}
+      <div className="relative mt-auto grid gap-6 px-[var(--gutter)] pb-6 max-lg:bg-ink max-lg:pt-5 xl:grid-cols-[1fr_19rem] xl:items-end lg:pb-8">
+        <div className="rise order-2 flex flex-wrap gap-2 pr-14 sm:gap-3 xl:order-1 lg:pr-0" style={{ "--i": 6 } as React.CSSProperties}>
+          <Link href="#work" className="pressable inline-flex h-13 items-center rounded-full border-[1.5px] border-ochre bg-ochre px-5 font-bold sm:px-7 text-ink hover:border-paper hover:bg-paper">
+            See my work
+          </Link>
+          <Link href="#contact" className="pressable inline-flex h-13 items-center rounded-full border-[1.5px] border-paper bg-ink/60 px-5 font-bold sm:px-7 text-paper hover:bg-paper hover:text-ink">
+            {home.secondaryCta.label}
+          </Link>
+        </div>
+        <p className="rise order-1 max-w-[34ch] font-medium leading-snug xl:order-2 xl:mb-16" style={{ "--i": 5 } as React.CSSProperties}>
+          {home.heroSupporting} Based in {city}.
         </p>
-
-        {/* Glass monogram, centred over the wordmark */}
-        <div className="pointer-events-none absolute inset-x-0 top-[14%] h-[34%] z-10 mx-auto w-full max-w-[1100px] md:top-0 md:bottom-[24%] md:h-auto">
-          <HeroVisual targetRef={ref} />
-        </div>
-
-        {/* Line 3: actions left, statement right, both on the column grid */}
-        <div className="relative z-20 mt-[clamp(2.5rem,6vh,5rem)] grid gap-10 md:grid-cols-4 md:items-end">
-          <div className="rise flex flex-wrap items-center gap-3 md:col-span-2" style={{ "--i": 4 } as React.CSSProperties}>
-            <MagneticButton href={home.primaryCta.href}>{home.primaryCta.label}</MagneticButton>
-            <MagneticButton href={home.secondaryCta.href} variant="secondary">
-              {home.secondaryCta.label}
-            </MagneticButton>
-            <MagneticButton href={resumeHref} variant="ghost" size="md" download={Boolean(profile.resumeUrl)} external={Boolean(profile.resumeUrl)}>
-              <Download className="size-4" aria-hidden /> Resume
-            </MagneticButton>
-          </div>
-          <div className="rise md:col-span-2 md:col-start-3 md:pl-[var(--gutter)]" style={{ "--i": 3 } as React.CSSProperties}>
-            <div className="flex items-center gap-4">
-              {portraitUrl && (
-                <Image src={portraitUrl} alt={profile.portrait?.alt ?? `Portrait of ${profile.name}`} width={112} height={112} priority className="size-14 shrink-0 rounded-full border border-line-strong object-cover" />
-              )}
-              <p className="font-display text-[length:var(--step-1)] font-semibold leading-tight text-fg">{home.heroHeadline.join(" ")}</p>
-            </div>
-            <p className="mt-3 max-w-[46ch] text-fg-3">{home.heroSupporting}</p>
-          </div>
-        </div>
       </div>
     </section>
   );

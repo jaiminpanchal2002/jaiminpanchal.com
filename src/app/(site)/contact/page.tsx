@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function ContactPage() {
   const [home, profile] = await Promise.all([getHomePage(), getProfile()]);
   return (
-    <div className="pt-16">
+    <div className="[&_section]:pt-36">
       <ContactFinale home={home} profile={profile} headingLevel="h1" />
     </div>
   );

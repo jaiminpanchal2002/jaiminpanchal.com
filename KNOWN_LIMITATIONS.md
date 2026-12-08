@@ -7,8 +7,8 @@
 5. **Leads dashboard = Sanity Studio.** Submissions appear as Leads (status + private notes) in the Studio. There is no separate `/admin` app or CSV export.
 6. **Scheduled posts** use `publishedAt <= now()` at query time. A future-dated post appears only after the next revalidation (hourly or on any publish). This is not a to-the-minute scheduler.
 7. **Templates remain drafts.** The sample article and the two case-study templates are unpublished; replace them with real writing. Phone number is intentionally not published.
-8. **Project covers are generated art** until real screenshots are uploaded.
-9. **Poster still is dark-theme only.** Phones and no-WebGL visitors in light mode see the dark-glass still over the light page. A light-theme still can be rendered the same way (see QA_RESULTS.md).
-10. **Rive/Lottie not used.** No illustrated motion assets exist yet; they were not added for their own sake.
-11. **Performance targets are unvalidated** on real devices (see QA_RESULTS.md). Headless software WebGL is slow, so E2E runs with 3D set to Off (one test checks the live canvas).
+8. **Most project pictures are stand-ins.** 18 of 20 are credited stock photos until real screenshots are uploaded in the Studio (a CMS image replaces the stand-in automatically).
+9. **Home section order is fixed in code.** The CMS can hide sections, not reorder them.
+10. **The mascot is an inline SVG animated with GSAP.** Rive/Lottie are not used.
+11. **Performance targets are unvalidated** on real devices (see QA_RESULTS.md). Headless software WebGL is slow, so E2E runs with 3D set to Off.
 12. **Animation presets:** the `animationPreset` setting (cinematic/calm) is stored in the CMS but only the cinematic preset is implemented. Users can still pick Reduced motion.
